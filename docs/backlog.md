@@ -170,6 +170,8 @@ Live logging alone is too slow to prove anything: the MAR 19 register gave 12 in
 
 ## Later
 
+- [ ] **Local search index and page reader** (idea of 1 December 2026, kept for later). A local search database over everything the app collects, as the first place every thread looks (free, private). A local page reader (for example trafilatura) for sites whose terms allow it. Tavily and Google News then serve only to find things outside our own sources.
+
 - [ ] **Watch tree and scheduler.** Design proposal in `docs/design_watch_tree_and_scheduler.md` (waits for Ilia's answers to its four choices). Built in slices: columns in step 4b, the job queue with the first model job, the judge and tree growth with engine version zero.
 - [ ] **Fund benchmark.** Collect `IWDA.AS` daily (adjusted close) with the other prices. Add it as a third comparison line in the watch item checks and in the yearly result.
 - [ ] **Trade notebook, first version.** A Telegram command `/trade` to log Ilia's own trades: date, company, side, size, price, costs, the watch item or thread it relates to (if any), and a required field for his reasoning, written before the result is known. Append only. Monthly report: his trades against the app's watch items and against the fund. Broker connection comes later (see `docs/roadmap.md`).
