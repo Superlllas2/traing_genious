@@ -18,6 +18,45 @@ from .net import FetchError, fetch
 from .sources.eodhd_prices import upsert
 
 
+def refresh(con, start="2005-01-01", log=print):
+    key = load_env()["EODHD_API_KEY"]
+    total = 0
+    lines = [(r["ticker"], "AS") for r in con.execute("SELECT ticker FROM companies ORDER BY ticker")]
+    lines += [("IWDA", "AS"), ("AEX", "INDX")]
+    seen = iso(now_utc())
+    for code, ex in lines:
+        q = urllib.parse.urlencode({"from": start, "api_token": key, "fmt": "json"})
+        try:
+            _, _, body = fetch("eodhd", f"https://eodhd.com/api/eod/{code}.{ex}?{q}")
+        except FetchError as err:
+            log(f"history {code} failed {err}")
+            continue
+        for r in json.loads(body) or []:
+            upsert(con, code, ex, r, seen)
+            total += 1
+        con.commit()
+    return total
+
+
+# collector interface: a weekly full refresh, Sunday early morning
+NAME = "price_history"
+
+
+def due(now_ams, state, con=None):
+    from datetime import datetime
+    if now_ams.weekday() != 6 or not (4 <= now_ams.hour < 7):
+        return False
+    last = state.get("last_success")
+    return not last or (now_ams - datetime.fromisoformat(last).astimezone(now_ams.tzinfo)).days >= 6
+
+
+def run(ctx):
+    n = refresh(ctx.con)
+    ctx.calls = 112
+    ctx.note = f"rows {n}"
+    return 0
+
+
 def main():
     start = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "2005-01-01"
     key = load_env()["EODHD_API_KEY"]

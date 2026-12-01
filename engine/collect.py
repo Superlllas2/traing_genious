@@ -35,6 +35,7 @@ SOURCES = [
     ("wikipedia", wikipedia),
     ("gnews", gnews),
     ("gdelt", gdelt),
+    ("price_history", __import__("engine.history", fromlist=["x"])),
 ]
 
 READABLE = {
@@ -49,6 +50,7 @@ READABLE = {
     "gnews": "Google News",
     "wikipedia": "Wikipedia page views",
     "gdelt": "the GDELT news files",
+    "price_history": "the weekly price history refresh",
 }
 
 

@@ -13,7 +13,12 @@ NAME = "eodhd_prices"
 
 
 def has_bar(con, day):
-    return con.execute("SELECT 1 FROM prices WHERE exchange='AS' AND date=? LIMIT 1", (day,)).fetchone() is not None
+    """Today's AEX close and most company bars are in."""
+    aex = con.execute("SELECT 1 FROM prices WHERE code='AEX' AND exchange='INDX' AND date=?", (day,)).fetchone()
+    n = con.execute("SELECT COUNT(*) FROM companies c JOIN prices p ON p.code=c.ticker AND p.exchange='AS' AND p.date=?",
+                    (day,)).fetchone()[0]
+    total = con.execute("SELECT COUNT(*) FROM companies").fetchone()[0] or 1
+    return bool(aex) and n >= 0.8 * total
 
 
 def due(now_ams, state, con=None):
@@ -68,7 +73,8 @@ def run(ctx):
         t = datetime.fromtimestamp(int(rt["timestamp"]), tz=AMS)
         has = ctx.con.execute("SELECT 1 FROM prices WHERE code='AEX' AND exchange='INDX' AND date=?",
                               (t.date().isoformat(),)).fetchone()
-        if not has and (t.hour, t.minute) >= (17, 30):
+        now_ams = datetime.fromisoformat(seen).astimezone(AMS)
+        if not has and t.date() == now_ams.date() and (now_ams.hour, now_ams.minute) >= (17, 45):
             upsert(ctx.con, "AEX", "INDX", {"date": t.date().isoformat(), "open": rt.get("open"), "high": rt.get("high"),
                                              "low": rt.get("low"), "close": rt.get("close"),
                                              "adjusted_close": rt.get("close"), "volume": rt.get("volume")}, seen)

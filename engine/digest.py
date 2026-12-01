@@ -183,7 +183,7 @@ def morning(con, now_ams):
     if words:
         parts += ["", "<b>Words used</b>", "<blockquote expandable>" + "\n".join(words) + "</blockquote>"]
     parts += ["", "Context, not advice."]
-    return "\n".join(parts), refs
+    return fit("\n".join(parts)), refs
 
 
 # ---------- evening ----------
@@ -250,6 +250,15 @@ def pattern_a_today(con, since):
     return out
 
 
+def evening_ready(con, day):
+    """Today's AEX close and most company bars are in."""
+    aex = con.execute("SELECT 1 FROM prices WHERE code='AEX' AND exchange='INDX' AND date=?", (day,)).fetchone()
+    n = con.execute("SELECT COUNT(*) FROM companies c JOIN prices p ON p.code=c.ticker AND p.exchange='AS' AND p.date=?",
+                    (day,)).fetchone()[0]
+    total = con.execute("SELECT COUNT(*) FROM companies").fetchone()[0]
+    return bool(aex) and n >= 0.8 * total
+
+
 def evening(con, now_ams):
     day = now_ams.date().isoformat()
     aex_ret, rows = movers(con, day)
@@ -265,17 +274,16 @@ def evening(con, now_ams):
               f"The Dutch market (AEX) {'rose' if aex_ret >= 0 else 'fell'} {abs(aex_ret) * 100:.1f}%. "
               + (f"{len(big)} stock{'s' if len(big) != 1 else ''} moved more than 5% more than the market." if big
                  else "No stock moved more than 5% more than the market."), ""]
-    if ups:
-        parts.append("<b>Biggest risers</b> (compared with the market)")
-        for m in ups:
+    for title, group in (("Biggest risers", ups), ("Biggest fallers", downs)):
+        if not group:
+            continue
+        parts.append(f"<b>{title}</b> (compared with the market)")
+        for m in group[:3]:
             parts.append(mover_line(con, m, day))
             refs.append(("mover", "prices", f"{m['ticker']}|{day}"))
-        parts.append("")
-    if downs:
-        parts.append("<b>Biggest fallers</b> (compared with the market)")
-        for m in downs:
-            parts.append(mover_line(con, m, day))
-            refs.append(("mover", "prices", f"{m['ticker']}|{day}"))
+        if group[3:]:
+            parts.append("<blockquote expandable>" + "\n".join(mover_line(con, m, day) for m in group[3:]) + "</blockquote>")
+            refs += [("mover", "prices", f"{m['ticker']}|{day}") for m in group[3:]]
         parts.append("")
     since = iso(datetime.fromisoformat(day + "T00:00:00").replace(tzinfo=AMS))
     pa = pattern_a_today(con, since)
@@ -290,11 +298,26 @@ def evening(con, now_ams):
                  "had nothing, not that there was no news.</i>")
     parts += ["", "<b>Words used</b>", "<blockquote expandable>" + GLOSSARY["index"] + "\n" + GLOSSARY["volume"]
               + ("\n" + GLOSSARY["director"] if pa else "") + "</blockquote>", "", "Context, not advice."]
-    text = "\n".join(parts)
-    while len(text) > 4000 and parts:
-        parts = [p for p in parts if not p.startswith("     news found")]
-        text = "\n".join(parts)[:4000]
-    return text, refs
+    return fit("\n".join(parts)), refs
+
+
+def fit(text, limit=3900):
+    """Drop list lines (from the end of the longest section) until the digest fits one message."""
+    lines = text.split("\n")
+    dropped = 0
+    while len("\n".join(lines)) > limit:
+        idx = [i for i, l in enumerate(lines) if l.startswith("📌") or l.startswith("     ")]
+        if not idx:
+            break
+        i = idx[-1]
+        if lines[i].startswith("     ") and i > 0:
+            del lines[i]
+        else:
+            del lines[i]
+            dropped += 1
+    if dropped:
+        lines.insert(len(lines) - 2, f"<i>{dropped} more items left out to fit one message.</i>")
+    return "\n".join(lines)
 
 
 def log_digest(con, kind, now_ams, text, refs, delivered):
@@ -306,8 +329,26 @@ def log_digest(con, kind, now_ams, text, refs, delivered):
     con.commit()
 
 
+def deliver(con, kind, now_ams, text, refs, log):
+    ok, err = send(text)
+    if ok:
+        log_digest(con, kind, now_ams, text, refs, True)
+        log(f"digest {kind} sent" + (f" ({err})" if err else ""))
+        return
+    con.execute("INSERT INTO alerts (sent, kind, text, delivered) VALUES (?,?,?,0)",
+                (iso(now_utc()), f"digest_{kind}_failed", err))
+    tries = con.execute("SELECT COUNT(*) FROM alerts WHERE kind=? AND substr(sent,1,10)=?",
+                        (f"digest_{kind}_failed", now_utc().date().isoformat())).fetchone()[0]
+    log(f"digest {kind} NOT sent ({err}), try {tries}")
+    if tries >= 3:
+        log_digest(con, kind, now_ams, text, refs, False)
+        send(f"The {kind} digest could not be delivered after 3 tries ({err[:100]}). It is saved in the database.",
+             html=False)
+
+
 def due_digests(con, now_ams, log=print):
-    """Called by the collector. Sends at most one digest of each kind per weekday."""
+    """Called by the collector. Sends at most one digest of each kind per weekday; a failed send is
+    retried on the next run (at most 3 times) and only a delivered digest closes the day."""
     con.executescript(SCHEMA)
     if now_ams.weekday() >= 5:
         return
@@ -315,15 +356,10 @@ def due_digests(con, now_ams, log=print):
     sent = {k for (k,) in con.execute("SELECT kind FROM digests WHERE day=?", (day,))}
     if "morning" not in sent and (now_ams.hour, now_ams.minute) >= (8, 30) and now_ams.hour < 12:
         text, refs = morning(con, now_ams)
-        ok, err = send(text)
-        log_digest(con, "morning", now_ams, text, refs, ok)
-        log(f"digest morning {'sent' if ok else 'NOT sent ' + err}")
-    has_bar = con.execute("SELECT 1 FROM prices WHERE exchange='AS' AND date=? LIMIT 1", (day,)).fetchone()
-    if "evening" not in sent and (now_ams.hour, now_ams.minute) >= (18, 15) and (has_bar or now_ams.hour >= 23):
+        deliver(con, "morning", now_ams, text, refs, log)
+    if "evening" not in sent and (now_ams.hour, now_ams.minute) >= (18, 15) and evening_ready(con, day):
         text, refs = evening(con, now_ams)
-        ok, err = send(text)
-        log_digest(con, "evening", now_ams, text, refs, ok)
-        log(f"digest evening {'sent' if ok else 'NOT sent ' + err}")
+        deliver(con, "evening", now_ams, text, refs, log)
 
 
 def main():

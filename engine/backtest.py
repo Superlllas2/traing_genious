@@ -13,10 +13,16 @@ Pattern A, insider buying (AFM MAR 19 register, notices with detail pages):
     date plus 3 business days (the legal reporting window); entry at the first close on or after that day;
   * window 6 months (182 days); expected direction: beats the AEX.
 Pattern G, buyback completed (AFM inside information register, title matches "completed" and "buyback"):
-  * entry at the first close after the company's publication time (same day if before 17:30, else next day);
+  * entry at the first close after the AFM release time, the earliest moment the app could have seen it
+    (same day if before 17:30, else next day). When the release time is more than 3 days after the company's
+    publication time (older announcements were moved into a new register around 26 to 30 November 2024),
+    the publication time plus one business day is used instead;
   * window 12 months (365 days); expected direction: beats the AEX.
 Pattern H, new shares issued (inside information register, title matches placement, rights issue, capital
-  increase and similar): entry as G; window 12 months; expected direction: trails the AEX.
+  increase and similar, but not sales of existing shares by shareholders): entry as G; window 12 months;
+  expected direction: trails the AEX. H is a warning, so no "net after costs" is shown for it.
+Rule changes: on 2 December 2026, after the first run had been seen, the release time rule above and the
+exclusion of sales by shareholders were added, based on reading a sample of matched titles.
 For all: one event per company and pattern within 30 days (the first one counts). Only windows that have
 ended are counted. Returns use EODHD adjusted closes (dividends and splits included); the AEX is a price
 index without dividends, so the comparison favours the share by roughly the dividend yield. Second
@@ -36,9 +42,11 @@ from pathlib import Path
 
 from . import db
 from .config import AMS, DATA, ROOT, now_utc
+from . import patterns
 from .watch import COMPLETED, FEE_EUR, ISSUE, SPREAD
 
 REPORT = ROOT / "docs" / "backtest_report.md"
+SECONDARY = re.compile(r"shareholders? (complete|sell|launch)|selling shareholder|secondary|existing shares", re.I)
 ROLE = re.compile(r"ceo|cfo|chief|bestuur|director|directeur|board|commissaris|supervisory|executive|"
                   r"management|voorzitter|chair|president|raad van", re.I)
 
@@ -95,47 +103,9 @@ def add_business_days(d, n):
 
 
 def events_a(con):
-    listed = {r["isin"]: r["ticker"] for r in con.execute("SELECT isin, ticker FROM companies")}
-    lei = {}
-    for r in con.execute("SELECT DISTINCT i.raw_json, r.isin FROM items i JOIN mar19_rows r ON r.meldingid=i.source_id "
-                         "WHERE i.source='afm_mar19'"):
-        l = json.loads(r["raw_json"] or "{}").get("lei")
-        if l and r["isin"] in listed:
-            lei[l] = r["isin"]
-    rows = con.execute("""SELECT i.source_id id, i.raw_json, i.published_raw, r.isin, r.kind, r.venue, r.price, r.quantity, r.unit
-        FROM items i JOIN mar19_rows r ON r.meldingid=i.source_id AND r.table_kind='transaction'
-        WHERE i.source='afm_mar19'""").fetchall()
-    notices = defaultdict(list)
-    for r in rows:
-        notices[r["id"]].append(r)
-    cands = []
-    for nid, rs in notices.items():
-        raw = json.loads(rs[0]["raw_json"] or "{}")
-        buy = []
-        for r in rs:
-            isin = r["isin"] if r["isin"] in listed else lei.get(raw.get("lei")) if (r["isin"] or "")[:2] not in ("US", "XS") else None
-            if r["kind"] == "Koop" and isin and (r["price"] or 0) > 0 and r["unit"] == "EUR" and (r["venue"] or "OTC") != "OTC":
-                buy.append((isin, r["price"], r["quantity"]))
-        if not buy:
-            continue
-        value = sum(p * q for _, p, q in buy)
-        if value < 10_000 or not ROLE.search(raw.get("role") or raw.get("functie") or ""):
-            continue
-        td = raw.get("transaction_date") or raw.get("transactiedatum")
-        try:
-            tdate = date.fromisoformat(td) if "-" in (td or "") else datetime.strptime(td.split(" ")[0], "%m/%d/%Y").date()
-        except (TypeError, ValueError):
-            continue
-        avg = value / sum(q for _, _, q in buy)
-        cands.append(dict(isin=buy[0][0], ticker=listed[buy[0][0]], tdate=tdate, person=raw.get("person") or raw.get("meldingsplichtige"),
-                          price=round(avg, 2), value=value, id=nid))
-    group = defaultdict(set)
-    for c in cands:
-        group[(c["isin"], c["tdate"], c["price"])].add(c["person"])
+    """Pattern A with the shared live rules (engine/patterns.py)."""
     out = []
-    for c in cands:
-        if len(group[(c["isin"], c["tdate"], c["price"])]) >= 3:
-            continue
+    for c in patterns.pattern_a(con):
         c["entry_day"] = add_business_days(c["tdate"], 3).isoformat()
         out.append(c)
     return out
@@ -145,16 +115,22 @@ def events_inside(con, pattern):
     listed = {r["isin"]: r["ticker"] for r in con.execute("SELECT isin, ticker FROM companies")}
     out = []
     fmt = "%m/%d/%Y %I:%M:%S %p"
-    for r in con.execute("SELECT source_id, company_isin, title, published_raw FROM items WHERE source='afm_inside' "
+    for r in con.execute("SELECT source_id, company_isin, title, json_extract(raw_json,'$.releasedate') rel, "
+                         "json_extract(raw_json,'$.publicationdate') pub FROM items WHERE source='afm_inside' "
                          "AND company_isin IS NOT NULL"):
         t = r["title"] or ""
-        hit = COMPLETED.search(t) if pattern == "G" else (ISSUE.search(t) and not COMPLETED.search(t))
+        hit = COMPLETED.search(t) if pattern == "G" else (ISSUE.search(t) and not COMPLETED.search(t)
+                                                          and not SECONDARY.search(t))
         if not hit or r["company_isin"] not in listed:
             continue
         try:
-            pub = datetime.strptime(r["published_raw"], fmt)
+            pub = datetime.strptime(r["pub"], fmt)
+            rel = datetime.strptime(r["rel"], fmt)
         except (TypeError, ValueError):
             continue
+        # the AFM release time of older announcements is often the date they moved into a new register
+        # (many fall on 26 to 30 November 2024); then use the publication time plus one business day
+        pub = rel if rel - pub <= timedelta(days=3) else datetime.combine(add_business_days(pub.date(), 1), pub.time())
         day = pub.date() if (pub.hour, pub.minute) < (17, 30) else pub.date() + timedelta(days=1)
         out.append(dict(isin=r["company_isin"], ticker=listed[r["company_isin"]], tdate=pub.date(),
                         entry_day=day.isoformat(), title=t[:120], id=r["source_id"]))
@@ -216,11 +192,12 @@ def summary(rows, direction):
                 mean_all=statistics.mean(ex_all) if ex_all else None, net=statistics.mean(net), t=t)
 
 
-def fmt_row(label, s):
+def fmt_row(label, s, warning=False):
     if not s:
         return f"| {label} | 0 | | | | | | | |"
+    net = "n/a (warning)" if warning else f"{s['net'] * 100:+.1f}"
     return (f"| {label} | {s['n']} | {s['companies']} | {s['hit'] * 100:.0f}% | {s['mean'] * 100:+.1f} | "
-            f"{s['median'] * 100:+.1f} | {(s['mean_all'] or 0) * 100:+.1f} | {s['net'] * 100:+.1f} | {s['t']:.1f} |")
+            f"{s['median'] * 100:+.1f} | {(s['mean_all'] or 0) * 100:+.1f} | {net} | {s['t']:.1f} |")
 
 
 ALL_CODES = []
@@ -260,13 +237,13 @@ def main():
         md += [f"## {code}. {name} ({paper}), expected: {direction} the AEX", "",
                f"Raw matches before the 30 day rule and the ended window rule: {len(evs)}.", "",
                "| Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |",
-               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", fmt_row("All", s)]
+               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", fmt_row("All", s, code == "H")]
         if s:
             md.append(f"| Company and year pairs (rough count of independent cases) | {s['clusters']} | | | | | | | |")
         for size in ("large", "mid", "small"):
-            md.append(fmt_row(f"Size {size}", summary([r for r in rows if r["size"] == size], direction)))
+            md.append(fmt_row(f"Size {size}", summary([r for r in rows if r["size"] == size], direction), code == "H"))
         for y in sorted({r["year"] for r in rows}):
-            md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], direction)))
+            md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], direction), code == "H"))
         md.append("")
     REPORT.write_text("\n".join(md) + "\n")
     print("written", REPORT, "| detail rows imported:", added)

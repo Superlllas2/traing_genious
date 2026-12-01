@@ -45,6 +45,10 @@ Last updated: 1 December 2026.
 
 ## Open problems
 
+* EODHD's company list is incomplete: 8 lines without ISIN, and InPost, JDE Peet's, Ferrovial, Galapagos, Air France KLM, Euronext and Unibail return no prices. The app only covers companies with EODHD prices.
+* Only the NOS feeds are on; most news sites' terms are restrictive or unreadable. Wikipedia is off.
+* The history test (`docs/backtest_report.md`) is a first look: insider buying has only 20 events until the old detail pages are in; survivorship bias; overlapping windows.
+
 * Before the step 1 collector: use the AFM `publicationdate` as the issuer's publication time, add readers for the Wft and inside information registers, measure FinancialReports against the AFM register, and define an entry time rule for Wft notices (they carry an obligation date, not a publication time).
 
 * EODHD news for `ASML.AS` returned an unrelated article (Seagate). Relevance must be measured in the source test.

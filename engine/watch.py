@@ -20,7 +20,7 @@ import re
 import statistics
 from datetime import date, datetime, timedelta
 
-from . import db
+from . import db, patterns
 from .config import AMS, iso, now_utc
 from .notify import send
 
@@ -161,20 +161,13 @@ def detect(con):
     st = db.state(con, "watch_scan")
     since = st.get("last_success") or iso(now_utc() - timedelta(hours=1))
     created = []
-    # A: MAR 19 purchases that pass the filters (docs/decisions.md, "Pattern A filters")
-    for r in con.execute("""SELECT i.source_id, i.company_isin, i.first_seen, i.title, SUM(r.price*r.quantity) v,
-            MAX(r.price) p FROM items i JOIN mar19_rows r ON r.meldingid=i.source_id AND r.table_kind='transaction'
-            WHERE i.source='afm_mar19' AND i.backfill=0 AND i.first_seen >= ? AND r.kind='Koop' AND r.price>0
-            AND r.unit='EUR' AND COALESCE(r.venue,'OTC')!='OTC' AND i.company_isin IS NOT NULL
-            GROUP BY i.source_id HAVING v >= 10000""", (since,)).fetchall():
-        group = con.execute("""SELECT COUNT(DISTINCT i2.source_id) FROM items i2 JOIN mar19_rows r2 ON r2.meldingid=i2.source_id
-                AND r2.table_kind='transaction' WHERE i2.source='afm_mar19' AND i2.company_isin=? AND r2.kind='Koop'
-                AND i2.published_raw=(SELECT published_raw FROM items WHERE source='afm_mar19' AND source_id=?)
-                AND ROUND(r2.price,2)=ROUND(?,2)""", (r["company_isin"], r["source_id"], r["p"])).fetchone()[0]
-        if group >= 3:
-            continue
-        wid = create(con, "A", r["company_isin"], "afm_mar19", r["source_id"], r["first_seen"],
-                     f"{r['title']}, about EUR {r['v']:,.0f}; opportunistic or routine not yet split")
+    # A: MAR 19 purchases that pass the shared pattern A rules (engine/patterns.py). Notices are rescanned for
+    # 3 days because their detail pages can arrive in a later run; the unique key stops double entries.
+    rescan = iso(datetime.fromisoformat(since) - timedelta(days=3))
+    for c in patterns.pattern_a(con, "i.backfill=0 AND i.first_seen >= ?", (rescan,)):
+        wid = create(con, "A", c["isin"], "afm_mar19", c["id"], c["first_seen"],
+                     f"{c['person']} ({c['role']}) bought shares for about EUR {c['value']:,.0f}; "
+                     "routine or one off buyer not yet known")
         if wid:
             created.append(wid)
     # G and H: announcements and filings
@@ -255,8 +248,8 @@ def watch_message(con, wid):
             f"and tell you.\n\n"
             f"<b>What happened</b>\n📌 {e(w['note'])} <i>({'AFM' if w['item_source'].startswith('afm') else 'FinancialReports'})</i>\n\n"
             f"<b>Why it could matter</b>\n📚 {p['evidence']} Evidence is from US shares and untested on Dutch shares.\n\n"
-            f"<b>Costs</b>\n💭 Buying and later selling would cost about {w['est_cost_pct']:.1f}% "
-            f"({e(w['cost_note'])}).\n\n"
+            f"<b>Costs</b>\n💭 Buying and later selling would cost about {w['est_cost_pct']:.1f}% of the money put in. "
+            f"This is a rough guess until you choose a broker.\n<blockquote expandable>{e(w['cost_note'])}</blockquote>\n\n"
             f"<b>What would prove it wrong</b>\n💭 The share {'trails' if w['direction'] == 'beats' else 'beats'} "
             f"the AEX by the end date, or new facts break the story (watched automatically).\n\n"
             f"Expect: {w['direction']} the AEX by {end:%d %B %Y}.\n\nContext, not advice.")
@@ -313,7 +306,12 @@ def run_checks(con, log=print):
     for w in con.execute("SELECT * FROM watch_items").fetchall():
         if w["id"] in checked or w["id"] not in starts:
             continue
-        s = starts[w["id"]]
+        s = dict(starts[w["id"]])
+        # recompute from today's table: the weekly history refresh keeps one dividend and split adjusted basis
+        p0 = close_on_or_before(con, w["ticker"], "AS", s["date"])
+        a0 = close_on_or_before(con, "AEX", "INDX", s["date"])
+        if p0 and a0:
+            s["price"], s["aex"] = p0["adjusted_close"], a0["adjusted_close"]
         end = window_end(w, s["date"])
         if end >= today:
             continue
@@ -354,9 +352,15 @@ def match_watch_next(con, log=print):
                     con.execute("INSERT INTO watch_next_log (entry_id, time, kind, data) VALUES (?,?,?,?)",
                                 (en["id"], iso(now_utc()), "reminded", "{}"))
             continue
-        rows = con.execute("""SELECT id, source, title, url FROM items WHERE company_isin=? AND backfill=0 AND first_seen > ?
-                AND source IN ('afm_inside','financialreports','afm_mar19','afm_wft','rss','gnews','gdelt')
-                AND NOT (source=? AND source_id=?) ORDER BY first_seen""",
+        sent_today = con.execute("SELECT 1 FROM watch_next_log WHERE entry_id=? AND kind='matched' AND time >= ?",
+                                 (en["id"], iso(now_ams.replace(hour=0, minute=0, second=0)))).fetchone()
+        if sent_today:
+            continue  # at most one message per entry per day; new items are picked up tomorrow
+        # automatic entries look at official sources only; Ilia's /watch entries with a keyword also at news
+        sources = ("'afm_inside','financialreports','afm_mar19','afm_wft'" if en["thread_id"] or not en["keyword"]
+                   else "'afm_inside','financialreports','afm_mar19','afm_wft','rss','gnews','gdelt'")
+        rows = con.execute(f"""SELECT id, source, title, url FROM items WHERE company_isin=? AND backfill=0 AND first_seen > ?
+                AND source IN ({sources}) AND NOT (source=? AND source_id=?) ORDER BY first_seen""",
                            (en["company_isin"], last, en["anchor_source"], en["anchor_id"])).fetchall()
         if en["keyword"]:
             rows = [r for r in rows if re.search(re.escape(en["keyword"]), r["title"] or "", re.I)]

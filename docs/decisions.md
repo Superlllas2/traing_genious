@@ -71,7 +71,20 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **AFM polled every 30 minutes by day.** The `DateFrom` filter makes each download small (about 40 to 300 KB), so polling more often than the planned 2 hours is still polite, and the delay measure is finer. (1 December 2026)
 * **FinancialReports paced to its budget.** The free AFM registers carry the 30 minute timing; FinancialReports polls about every 90 minutes by day within the monthly 400 credit stop. (1 December 2026)
 
+* **App choices made while building steps 1b to 5** (2 December 2026, Claude's choices, open to change by Ilia):
+  * Watch items: one shown item per company and pattern within 30 days; repeats and second sources are logged but not shown.
+  * Costs: placeholder model until Ilia picks a broker: EUR 3 fee per trade on a EUR 5,000 position, plus a half spread per side of 0.1% (large, over EUR 20m traded a day), 0.3% (mid, over EUR 2m) or 1.0% (small). Not measured; always labelled as an assumption.
+  * Evening movers list: only stocks with at least EUR 250,000 traded that day.
+  * AEX close: taken from EODHD's delayed live quote after 17:45 when the daily index bar is late; the official bar replaces it.
+  * Watch entries made automatically look at AFM and FinancialReports items only, and send at most one message per entry per day.
+  * Test on past data: pattern A entry at the transaction date plus 3 business days (the register has no publication time); G and H at the AFM release time, or the company's publication time plus one business day for older announcements.
+  * News feeds: only NOS is switched on; other outlets stay off until their terms are checked. Wikipedia page views are off until Ilia chooses a contact for the User Agent.
+  * Prices are refreshed in full every Sunday morning, so all closes stay on one dividend and split adjusted basis.
+
 ## Open
+
+* Wikipedia page views: Wikimedia wants contact details in the User Agent. Which contact (a project email or URL, never Ilia's private email)?
+* News sites with unreadable or restrictive terms (FD, NU.nl, Telegraaf, Naftemporiki, E24, IEX, Beurs.nl): check by hand or leave off.
 
 * Watch tree and scheduler: Ilia set "a limit of 20, something very big" (recorded as the depth cap; to confirm whether he meant depth or the number of threads with deep research). Still open: number of threads with deep research, whether the judge asks Ilia, deep research at night.
 * The bars for "proven useful" in backlog step 1b (GDELT 1 of 10 mover cases, Tavily 1 of 4 threads) are Claude's proposals.

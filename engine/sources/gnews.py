@@ -46,11 +46,29 @@ def movers(con, threshold=0.05):
 
 def watched(con):
     try:
-        return [(r["isin"], r["name"], None) for r in con.execute(
-            """SELECT DISTINCT c.isin, c.name FROM watch_next w JOIN companies c ON c.isin=w.company_isin
-               WHERE w.state='open'""")]
-    except Exception:
+        from ..watch import open_entries
+    except ImportError:
         return []
+    out, seen = [], set()
+    for en in open_entries(con):
+        if en["company_isin"] and en["company_isin"] not in seen:
+            seen.add(en["company_isin"])
+            r = con.execute("SELECT name FROM companies WHERE isin=?", (en["company_isin"],)).fetchone()
+            if r:
+                out.append((en["company_isin"], r["name"], None))
+    return out
+
+
+def search_name(con, isin, name):
+    """The first short name from engine/company_names.csv, else the name without legal words."""
+    import csv
+    from ..companies import NAMES_FILE, norm
+    t = con.execute("SELECT ticker FROM companies WHERE isin=?", (isin,)).fetchone()
+    with NAMES_FILE.open() as f:
+        for r in csv.DictReader(f):
+            if t and r["ticker"] == t["ticker"] and r["short_names"]:
+                return r["short_names"].split("|")[0]
+    return " ".join(norm(name).split()[:3]) or name
 
 
 def searches_today(con, now_ams):
@@ -91,9 +109,7 @@ def run(ctx):
         ctx.note = "nothing to search"
         return 0
     isin, name, hl, gl, ceid, key = q
-    from ..companies import norm
-    words = norm(name).split()
-    query = f'"{" ".join(words[:3])}"' if words else name
+    query = f'"{search_name(ctx.con, isin, name)}"'
     url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": query, "hl": hl, "gl": gl, "ceid": ceid})
     try:
         status, _, body = fetch(NAME, url, tries=1)
