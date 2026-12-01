@@ -130,6 +130,8 @@ Digests:
 
 ## 4. Watch items with follow up
 
+- [x] **Built 2 December 2026** (`engine/watch.py`, run by the collector every 15 minutes). Patterns A, G and H create watch items; repeats of the same company and pattern within 30 days are logged but not shown. The start price is the first close after first seen. Each morning ended windows are checked against the AEX and the equal weighted Amsterdam average, with estimated costs (placeholder model, labelled as assumption). Tested on a copy of the database with October and November 2026 data: 3 insider buys, 6 completed buybacks and 11 share issues matched, 10 shown after duplicates. Not built yet: the monthly no news drop (log only) and `/why`.
+
 - [ ] When an item matches a pattern in the table below, create a watch item. Use only these patterns; direction, window and paper come from this table.
 
   | Pattern | Trigger | Direction against the AEX | Window | Source |
@@ -157,6 +159,8 @@ Digests:
 - [ ] Keep the watcher running until every open item is checked.
 
 ## 4b. Thread watcher ("watch next" that actually runs)
+
+- [x] **Built 2 December 2026** (`engine/watch.py`, `engine/commands.py`). Every shown watch item gets two entries: any new announcement or news on the company (routine buyback updates and voting rights filings are ignored) and a date reminder at the window end. Telegram commands are read every collector run (answers within 15 minutes): `/status`, `/threads`, `/watch TICKER keyword YYYY-MM-DD`, `/extend ID YYYY-MM-DD`, `/close ID`. The table has the tree columns (parent, depth, interval, worth, anchor); branching and the judge come later.
 
 Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
 
