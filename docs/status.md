@@ -19,6 +19,7 @@ Last updated: 1 December 2026.
   * Only one of three events touched a researched pattern, and weakly. Most items belong in All news.
   * Some filings are in Dutch, and one company trades mainly in Oslo.
 * Fable review of the hand test (1 December 2026). Main finding, checked: the AFM export misses most large caps (131 issuers since 2005; ASML, Philips, Ahold, KPN have none). Rough idea flow for pattern A: 14 to 56 a year, depending on the unknown share of real purchases. Changes: new backlog step 1a (dealings coverage, AFM terms, detail page backfill), patterns G (buyback completion) and H (share issue warning), no news drop made log only, new step 5 (test on past data), weekly idea flow count.
+* Step 1a mostly done (1 December 2026, while Ilia drove home): the missing dealings are in the AFM Wft directors register; the inside information, short positions and major holdings registers also have free exports. AFM terms allow reuse with source credit. FinancialReports takes Dutch filings from the AFM, about 3 hours after the issuer publishes. Coverage: 66 of 78 Dutch ISIN companies had dealings in 2026 across both registers, against 29 in MAR 19 alone.
 
 ## In progress
 
@@ -26,7 +27,7 @@ Last updated: 1 December 2026.
 
 ## Running on the Spark
 
-* Nothing from this repository yet.
+* `scripts/afm_backfill.py`, started 1 December 2026 about 15:50 as a detached process (not a timer): fetches about 2,845 MAR 19 detail pages for 2025 and 2026, one every 3 seconds, into `data/afm.db`. Sends a Telegram summary when done. Log: `data/afm_backfill.log`.
 
 ## Open problems
 

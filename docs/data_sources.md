@@ -11,12 +11,22 @@ Updated 1 December 2026. Market: Netherlands only (see `docs/decisions.md`). Tes
 | Second news source | Marketaux, free plan | Free, 100 requests a day | Key set, for comparison. Basic plan ($29 a month) only if EODHD news misses Dutch companies |
 | Filings with release time | FinancialReports (FinancialFilings) API | 500 free credits a month, then 1 cent a credit; stop at 400 unless Ilia agrees to pay | Key set. `countries=NL` includes companies listed elsewhere and routine forms; filter to the Amsterdam list |
 | Director dealings | AFM register of managers' transactions, XML export | Free | Works, but holds only about 131 issuers since 2005 and misses most large caps (checked 1 December 2026). A second source is being searched (backlog step 1a). Price and volume only on each notice's detail page |
+| Director dealings, Wft 5:48 | AFM "Register meldingen bestuurders en commissarissen", XML export (`export.aspx?type=1b934036-12ad-4950-9773-31361d5adbd9&format=xml`) | Free | Found 1 December 2026. 6,173 notices from 2006, 102 issuers, includes ASML, Philips, Adyen, KPN. Board members only, every change regardless of size, with positions before and after and value per share in the export itself. No role field |
+| Inside information press releases | AFM "Openbaarmaking voorwetenschap", XML export (`type=fb94a1d1-ee14-4103-b6ca-02ad6ec9d8b6`) | Free | Found 1 December 2026. 82,446 releases since 2005, 2,950 in 2026 from 176 issuers. Title only, with the issuer's publication time and the AFM release time. Not every release is here (the Envipco Greece statements were not) |
+| Net short positions | AFM "Netto shortposities actueel" and "historie" exports (`type=8a46a4ef-f196-4467-a7ab-1ae1cb58f0e7`) | Free | Found 1 December 2026. Holder, issuer, ISIN, position, date. Not yet used; no pattern defined |
+| Major holdings | AFM "Substantiële deelnemingen" export (`type=1331d46f-3fb6-4a36-b903-9584972675af`) | Free | Found 1 December 2026. 400 MB XML; not yet used |
 | Company size | Index membership (AEX, AMX, AScX) | Free | Planned in the source test company list |
 | Alerts to Ilia | Telegram bot | Free | Bot created, chat id still missing |
 
 Rejected, with the reason (details in `docs/data_sources_checks.md` and `CLAUDE.md`): GDELT (refuses requests), Stooq (browser check), Euronext site and EQS (terms forbid automated collection or AI use), NewsAPI free (development only, 24 hour delay), TradingView (no data API, automation forbidden).
 
 Open: a terms check for EODHD news, Marketaux and the AFM register, and confirmation that polling FinancialReports for personal use fits its terms (they forbid "systematic extraction"). See `docs/backlog.md`, Later.
+
+## AFM terms and timing (checked 1 December 2026)
+
+* **Terms:** "De AFM behoudt zich het auteursrecht op deze website voor. Uitsluitend met uitdrukkelijke bronvermelding van de AFM is het toegestaan de informatie op deze website geheel of gedeeltelijk op enigerlei wijze over te nemen en/of te verspreiden." Reuse is allowed with an explicit AFM source credit. `robots.txt` allows everything except `/sitecore`. So: personal automated reading at a polite rate is fine; every output that shows AFM data names the AFM as source.
+* **Timing:** in the inside information register the AFM release time is a median of about 3 hours after the issuer's publication time in 2026 (90th percentile about 20 hours). FinancialReports' `release_datetime` matches the AFM release time to the second (Alfen CFO 09:18:08, Envipco placement 08:25:00), so for Dutch filings FinancialReports appears to take them from the AFM and is not faster. It does add items the AFM lacks (for example Envipco's Oslo releases).
+* **What this means:** for fast news neither source is early; the issuer's own publication comes first. For the app's slow patterns (windows of months) a delay of hours does not matter.
 
 ## Monthly cost now
 
