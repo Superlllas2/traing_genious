@@ -4,6 +4,9 @@ A news feed that thinks. It reads market news and filings all day, marks the ite
 
 ## Documents
 
+* [CLAUDE.md](CLAUDE.md): context for Claude Code sessions. Start here
+* [Status](docs/status.md) and [Backlog](docs/backlog.md): where things stand and what to build next
+
 Everything is kept in this repository as plain markdown, so anyone with access to the repository can read it.
 
 * [Product concept](docs/product_concept.md): what the software is and how it works
