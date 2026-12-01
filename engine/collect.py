@@ -104,6 +104,7 @@ def refresh_companies(con, now_ams):
     started = iso(now_utc())
     try:
         n = companies.refresh(con)
+        companies.rematch(con)
         con.execute("UPDATE source_state SET last_attempt=?, last_success=?, failures=0 WHERE source='companies'",
                     (started, started))
         db.log_run(con, "companies", started, True, new_items=0, calls=1, note=f"{n} companies")

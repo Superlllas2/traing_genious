@@ -33,7 +33,10 @@ def refresh(con):
     key = load_env()["EODHD_API_KEY"]
     q = urllib.parse.urlencode({"api_token": key, "fmt": "json"})
     _, _, body = fetch("eodhd", f"https://eodhd.com/api/exchange-symbol-list/AS?{q}")
-    rows = [x for x in json.loads(body) if x.get("Type") == "Common Stock" and x.get("Isin")]
+    rows = [x for x in json.loads(body) if x.get("Type") == "Common Stock"]
+    for x in rows:
+        # EODHD has no ISIN for a few Amsterdam lines (for example Cabka): use a stable placeholder key
+        x["Isin"] = x.get("Isin") or f"EODHD:{x['Code']}"
     seen = iso(now_utc())
     for x in rows:
         con.execute("""INSERT INTO companies (isin, ticker, name, exchange, currency, nl_isin, first_seen, last_seen)
@@ -99,6 +102,20 @@ def by_name(con, name):
     return hit
 
 
+def rematch(con):
+    """Fill company_isin on stored items whose issuer name now has an alias. Returns rows updated."""
+    _name_cache.clear()
+    n = 0
+    names = con.execute("""SELECT DISTINCT issuer_raw FROM items WHERE company_isin IS NULL
+                           AND issuer_raw IS NOT NULL AND source LIKE 'afm_%'""").fetchall()
+    for (name,) in names:
+        isin = by_name(con, name)
+        if isin:
+            n += con.execute("UPDATE items SET company_isin=? WHERE company_isin IS NULL AND issuer_raw=? AND source LIKE 'afm_%'",
+                             (isin, name)).rowcount
+    return n
+
+
 def main():
     from .db import connect
     con = connect()
@@ -113,8 +130,11 @@ def main():
                     (alias, isin if isin != "none" else None))
         con.commit()
         print("set", alias, "->", isin)
+    elif sys.argv[1:] == ["rematch"]:
+        print("items updated:", rematch(con))
+        con.commit()
     else:
-        print("usage: python3 -m engine.companies unmatched | set '<issuer name>' <ISIN or none>")
+        print("usage: python3 -m engine.companies unmatched | rematch | set '<issuer name>' <ISIN or none>")
 
 
 if __name__ == "__main__":
