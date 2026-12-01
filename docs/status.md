@@ -21,7 +21,7 @@ Last updated: 1 December 2026.
 
 ## In progress
 
-* Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Confirm with a test message before building step 2.
+* Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Test message sent and delivered on 1 December 2026 (private chat).
 
 ## Running on the Spark
 
@@ -36,4 +36,4 @@ Last updated: 1 December 2026.
 
 ## Next
 
-Send a Telegram test message, then `docs/backlog.md` step 1 (source test).
+`docs/backlog.md` step 1 (source test), after the Fable review of the hand test.
