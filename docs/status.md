@@ -23,6 +23,7 @@ Last updated: 1 December 2026.
 * Insider buying measured on the MAR 19 register (1 December 2026, `scripts/mar19_purchase_funnel.py`): after all pattern A filters 70 notices in 2025 and 68 in 2026, which is 12 and 22 cases counting a company once a month (9 and 18 without the two largest repeat buyers). A few buyers dominate, purchases in USD or GBP on foreign exchanges are not counted, and the Wft register is not included yet. Table in `docs/backlog.md` step 1a.
 * Ilia decided on wider news sources (RSS, capped Google News, GDELT test, Tavily free test) and asked for a watch tree with a scheduler. New backlog step 1b and a design proposal in `docs/design_watch_tree_and_scheduler.md`.
 * Envipco timing check: local press explained the fall on the afternoon of 26 November but gave no early warning. Details in `docs/data_sources.md`.
+* Step 1 collector built and running (1 December 2026, `engine/`): first run stored 82,448 inside information announcements, 6,174 Wft notices, 9,643 MAR 19 notices (moved from the download), 531 price lines, 113 news articles and 500 filings. Tests passed: repeat run adds nothing and keeps first seen times, killed run recovers, failure alerts fire once with one recovery message, no key in log or database.
 
 ## In progress
 
@@ -30,7 +31,10 @@ Last updated: 1 December 2026.
 
 ## Running on the Spark
 
-* Nothing is running. The AFM detail page download for 2025 and 2026 finished on 1 December 2026 at 18:20 (2,845 pages, all parsed, in `data/afm.db`).
+* **Collector** (`python3 -m engine.collect`), cron every 15 minutes since 1 December 2026, 23:15. Sources: AFM inside information, MAR 19 and Wft registers, EODHD prices and news, Marketaux, FinancialReports. Database `data/tg.db`, log `data/source_test.log`, cron output `data/cron.out`.
+* **Watchdog** (`python3 -m engine.watchdog`), cron at minutes 7 and 37: alerts when no collector run finished for 90 minutes.
+* The cron table also holds an older `@reboot` line for `trading_researcher`; keep it.
+* To stop: `crontab -e` and remove the two Trading Genious lines.
 
 ## Open problems
 
@@ -43,4 +47,5 @@ Last updated: 1 December 2026.
 
 ## Next
 
-Build `docs/backlog.md` step 1 (the source test collector) now, with the AFM register readers included. Every day without it is lost data. Then step 1b. Waiting for Ilia:  the open choices in the design proposal.
+* Let the collector run 7 days, then write the source test report (`docs/backlog.md` step 1, daily report and after 7 days).
+* Meanwhile: step 1b readers (RSS, capped Google News, Wikipedia views, GDELT test, Tavily test), company aliases for the AFM name only registers, and the daily report script.

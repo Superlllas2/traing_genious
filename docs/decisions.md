@@ -66,6 +66,11 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 
 * **Tavily: terms risk accepted.** Ilia starts the free tier test knowing that the terms license "internal business purposes" only and bar "AI Functionality or Outputs" in "financial investment decisions" (section 6.4, scope unclear), and that Tavily keeps queries. The practical risk is a closed account. Search results feed a thread's reasoning; Ilia decides himself. (1 December 2026, Ilia)
 
+* **No daily heartbeat.** Ilia will notice when messages stop. The collector alerts only on a change (a source failing twice, recovery, a crash, the credit limit); a silent watchdog alerts when no run finished for 90 minutes. (1 December 2026, Ilia)
+* **Cron instead of a systemd timer.** Cron runs without a login session (linger is off on the Spark). One line every 15 minutes; each source decides if it is due. (1 December 2026)
+* **AFM polled every 30 minutes by day.** The `DateFrom` filter makes each download small (about 40 to 300 KB), so polling more often than the planned 2 hours is still polite, and the delay measure is finer. (1 December 2026)
+* **FinancialReports paced to its budget.** The free AFM registers carry the 30 minute timing; FinancialReports polls about every 90 minutes by day within the monthly 400 credit stop. (1 December 2026)
+
 ## Open
 
 * Watch tree and scheduler: Ilia set "a limit of 20, something very big" (recorded as the depth cap; to confirm whether he meant depth or the number of threads with deep research). Still open: number of threads with deep research, whether the judge asks Ilia, deep research at night.

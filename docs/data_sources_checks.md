@@ -24,6 +24,7 @@ Page contents were not kept. This file holds only the findings. The open checks 
 
 **Result: partly.**
 
+* **Correction (1 December 2026): a date filter does work,** but the parameter is `DateFrom=dd-mm-yyyy` (not `date-from`). It filters on the transaction date (MAR 19), the obligation date (Wft) and the publication date (inside information), and returns items after that date. Original note:
 * **The date filter does not apply to the export.** The export links are `https://www.afm.nl/export.aspx?type=0ee836dc-5520-459d-bcf4-a4a689de6614&format=csv` (or `format=xml`). Adding `date-from` and `date-till` made no difference: the export always holds the whole register, 9,607 notifications from 31 December 2005 onward. That is 0.7 MB as CSV and 4.9 MB as XML, small enough to fetch whole once a day. The footer line says "Datum laatste update 18 Nov 2026". Of the 9,607 notifications, 20 have a transaction date from 11 November onward.
 * **CSV columns:** `Transactie` (transaction date, with no time), `Uitgevende instelling` (issuer), `Meldingsplichtige` (person), `MeldingsPlichtigeAchternaam` (surname). The file is semicolon-separated and Latin-1 encoded.
 * **XML fields:** `meldingid`, `transactiedatum`, `uitgevendeinstelling`, `meldingsplichtige`, `meldingsplichtigeachternaam`, `nauwgelieerdaan` (closely associated with), `functie` (role), `lei`. That is more than the CSV has.
