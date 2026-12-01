@@ -13,8 +13,9 @@ Last updated: 1 December 2026.
 * Plan review by Fable 5.2 (1 December 2026). Backlog, decisions and data sources updated: hand test added as step 0, monitoring and more fields moved into the source test, card P88 now used on monthly moves as in the paper, second benchmark, labels on digests. See `docs/decisions.md`.
 * Step 0 hand test done (1 December 2026). Three threads written by hand: Envipco, a.s.r., Alfen. Notes in `data/hand_test.md` (not in git). Conclusions:
   * Finding events and grouping them by company works well with FinancialReports and AFM.
-  * Insider dealings need the AFM detail page: the Envipco "acquisitions" were share lending for a placement, and the a.s.r. "purchases" looked like an employee share plan (17% below market, about EUR 2,400 each). Pattern A rules tightened in the backlog.
-  * News coverage is the weak spot: EODHD had 0 Envipco articles while the stock fell 26% in four days on Greek press reports; Marketaux free returns only 3 articles per call.
+  * Insider dealings need the AFM detail page: the Envipco "acquisitions" were share lending for a placement, and the a.s.r. "purchases" looked like an employee share plan (model's reasoning, not checked) (17% below market, about EUR 2,400 each). Pattern A rules tightened in the backlog.
+  * News coverage is the weak spot: EODHD had 0 Envipco articles, and nothing about the Greek investigation reached our sources before the stock fell 26% in four days (cause not verified; placement selling is another possible reason). Marketaux free returns only 3 articles per call.
+  * FinancialReports `release_datetime` is 30 to 80 minutes after the time printed on the document (once 8 hours). Delay measured against it is too small; step 1 now checks the document's own time.
   * Only one of three events touched a researched pattern, and weakly. Most items belong in All news.
   * Some filings are in Dutch, and one company trades mainly in Oslo.
 

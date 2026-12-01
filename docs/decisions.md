@@ -39,6 +39,9 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 
 * **Trade wording for private use.** The app may suggest trades in buy or sell wording in messages to Ilia only. Each suggestion carries its evidence, window, what would prove it wrong, and estimated costs. Still no price targets, and the app never trades. How this works for other users is decided later, with a legal check. Replaces the earlier "never says buy or sell" rule for private use. (1 December 2026)
 
+* **Pattern A filters (app's choices, not from a paper).** An insider buy counts only when the AFM detail page shows Koop, a price above 0, a trading venue, a value of at least EUR 10,000, and a price within 5% of that day's range. Same day groups of same size trades by several managers (likely a share plan) and any lending, pledge or transfer are excluded. Reason: the hand test found false buys at Envipco (lending) and a.s.r. (likely share plan). (1 December 2026)
+* **Mover coverage check.** The source test checks, for every stock that moves more than 5% against the AEX in a day (the app's threshold), whether any source had an item on it in the 24 hours before. (1 December 2026)
+
 ## Open
 
 
