@@ -47,6 +47,15 @@ Avoid: Telegram user clients (Telegram terms forbid aggregating platform data an
 
 **Envipco timing check (1 December 2026, from the research sample, no new requests):** searching the company name gave no article on 24 or 25 November in Greek, Norwegian or Dutch. The arrest of the Greek partner's owners was in the Norwegian press (Finansavisen, citing CNN Greece) on 26 November at 14:17 GMT, the day the share fell 8.8%, and about 7 hours before Envipco's own statement. Greek outlets named Envipco from 27 November. So this source would have explained the move the same afternoon; it gave no early warning, and the fall of 24 and 25 November is still unexplained. Limits: one query per language on the company name only, publisher times (we have no first seen time), and the Norwegian feed hit its cap of 100 items.
 
+**Tavily terms check (1 December 2026, terms last updated 4 May 2026, privacy policy 24 November 2025; sections 7 to 17 were read through a summary only).** No search has been run yet.
+
+* Licence "solely for Customer's internal business purposes" (sections 2 and 3.2). Personal use is not named.
+* Section 6.4 bars the use of "AI Functionality or Outputs" in "financial investment decisions". It is unclear whether "AI Functionality" covers the plain Search API. If it does, it covers exactly our use.
+* Storing search results: not addressed. Section 1.7 says the Services do not include Output.
+* Tavily may "use, process, analyze, and retain Customer Input ... and Outputs ... for purposes of training" (section 6.5), and the privacy policy says query data may be used to improve future responses. So Tavily sees and keeps which companies we search for.
+* Free tier limits are at Tavily's discretion (section 5).
+* Status: on hold until Ilia decides (ask Tavily about section 6.4, accept the risk, or use another search service).
+
 ## Monthly cost now
 
 | Item | Cost |

@@ -43,4 +43,4 @@ Last updated: 1 December 2026.
 
 ## Next
 
-Build `docs/backlog.md` step 1 (the source test collector) now, with the AFM register readers included. Every day without it is lost data. Then step 1b. Waiting for Ilia: a Tavily account and key, and the four choices in the design proposal.
+Build `docs/backlog.md` step 1 (the source test collector) now, with the AFM register readers included. Every day without it is lost data. Then step 1b. Waiting for Ilia: a decision on Tavily after the terms check (key is in `.env`, no search run yet), and the open choices in the design proposal.
