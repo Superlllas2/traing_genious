@@ -15,7 +15,8 @@ Last updated: 12 November 2026
 
 * **One repository.** Everything needed for development lives in this repository, including the research text files under `research/`. The research database and the PDFs stay on the Spark.
 
-* **No paid data in version zero.** Prices come from free sources (Stooq first). EODHD only if the free data falls short.
+* **Netherlands only first.** Version zero covers Dutch listed companies. Germany, France and the UK come after the Dutch test works. (1 December 2026)
+* **Paid data is OK, kept small.** Ilia is ready to pay for general news and filings. Plan: EODHD EOD Historical Data ($19.99 a month, prices plus its news feed), FinancialReports free key for filings, AFM registers free. Marketaux Basic ($29 a month) only if EODHD's news misses Dutch companies. Replaces the earlier "no paid data" decision of 18 November. (1 December 2026)
 
 ## Open
 
