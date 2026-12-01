@@ -58,6 +58,20 @@ def run(ctx):
     ctx.calls += 1
     for r in json.loads(body):
         upsert(ctx.con, "AEX", "INDX", r, seen)
+    # The AEX daily bar often arrives hours later than the share bars. Use the delayed live quote for
+    # today's close when the market has closed; the official daily bar replaces it when it comes.
+    q = urllib.parse.urlencode({"api_token": key, "fmt": "json"})
+    _, _, body = fetch("eodhd", f"https://eodhd.com/api/real-time/AEX.INDX?{q}")
+    ctx.calls += 1
+    rt = json.loads(body)
+    if isinstance(rt, dict) and rt.get("timestamp"):
+        t = datetime.fromtimestamp(int(rt["timestamp"]), tz=AMS)
+        has = ctx.con.execute("SELECT 1 FROM prices WHERE code='AEX' AND exchange='INDX' AND date=?",
+                              (t.date().isoformat(),)).fetchone()
+        if not has and (t.hour, t.minute) >= (17, 30):
+            upsert(ctx.con, "AEX", "INDX", {"date": t.date().isoformat(), "open": rt.get("open"), "high": rt.get("high"),
+                                             "low": rt.get("low"), "close": rt.get("close"),
+                                             "adjusted_close": rt.get("close"), "volume": rt.get("volume")}, seen)
     new = ctx.con.execute("SELECT COUNT(*) FROM prices").fetchone()[0] - before
     dates = sorted({r["date"] for r in rows})
     ctx.note = f"bulk rows {len(rows)}, latest date {dates[-1] if dates else None}"

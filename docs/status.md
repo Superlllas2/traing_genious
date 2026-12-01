@@ -33,6 +33,7 @@ Last updated: 1 December 2026.
 ## Running on the Spark
 
 * **Collector** (`python3 -m engine.collect`), cron every 15 minutes since 1 December 2026, 23:15. Sources: AFM inside information, MAR 19 and Wft registers, EODHD prices and news, Marketaux, FinancialReports. Database `data/tg.db`, log `data/source_test.log`, cron output `data/cron.out`.
+* **Digests**: sent by the collector on weekdays, morning after 08:30 and evening after 18:15 (`engine/digest.py`). First morning digest: Wednesday 2 December.
 * **Report** (`python3 -m engine.report`), cron daily at 23:40: writes `docs/source_test_report.md`.
 * **Watchdog** (`python3 -m engine.watchdog`), cron at minutes 7 and 37: alerts when no collector run finished for 90 minutes.
 * The cron table also holds an older `@reboot` line for `trading_researcher`; keep it.

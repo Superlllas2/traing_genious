@@ -202,6 +202,11 @@ def main():
             if run_source(con, name, module, now_ams, force=bool(force)) is not None:
                 ran.append(name)
         check_credits(con, now_ams)
+        try:
+            from .digest import due_digests
+            due_digests(con, now_ams, log=log)
+        except Exception as e:
+            log("digest FAILED " + scrub(f"{type(e).__name__}: {e}"))
         db.log_run(con, "collector", started, True, note="ran: " + (", ".join(ran) or "nothing due"))
         st = db.state(con, "collector")
         con.execute("UPDATE source_state SET last_success=?, failures=0 WHERE source='collector'", (started,))

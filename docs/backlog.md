@@ -121,6 +121,8 @@ General rules for every digest:
 
 Digests:
 
+- [x] **Built 2 December 2026** (`engine/digest.py`, sent by the collector on weekdays: morning after 08:30, evening after 18:15 once closing prices are in). Preview: `python3 -m engine.digest morning|evening`. Changes from the spec: the AEX close comes from EODHD's delayed live quote when the daily index bar is late; movers need at least EUR 250,000 traded (app's choice); the morning digest also uses the AFM inside information register and the Wft register. Attention spikes and late filings wait for 3 days of history.
+
 - [ ] **Morning, 08:30, "Overnight in Dutch stocks":** new AFM director dealings with type, price, volume and value (from the detail pages fetched in step 1), and notable FinancialReports filings grouped as results, guidance or warnings, buybacks, major holdings, management changes, other. Filter out Form 8.x, NAV reports and companies not on the Amsterdam list. At most 8 filings.
 - [ ] **Evening, 18:15, "Today in Dutch stocks":** top 5 risers and fallers (close to close, with a stated minimum volume), each with its move against the AEX, volume against its 20 day average, and whether news or a filing was found that day; attention spikes once 3 days of history exist; late filings and dealings; one playbook line when an item matches a signal. No research line from card P88 on a one day move: the paper measured moves over a whole month (see step 4).
 - [ ] Log every digest and the items in it to the database.
