@@ -64,6 +64,8 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **Wikipedia page views** are used as a free attention gauge, knowing it mostly helps for large companies. (1 December 2026, Ilia)
 * **Watch tree depth cap: 20.** Ilia wants a very high ceiling, not 3. The other judge rules (can it change the decision, is anything new arriving, budget, end date) still stop a branch much earlier; 20 is only the last safety stop. (1 December 2026, Ilia; reading to confirm)
 
+* **Tavily: terms risk accepted.** Ilia starts the free tier test knowing that the terms license "internal business purposes" only and bar "AI Functionality or Outputs" in "financial investment decisions" (section 6.4, scope unclear), and that Tavily keeps queries. The practical risk is a closed account. Search results feed a thread's reasoning; Ilia decides himself. (1 December 2026, Ilia)
+
 ## Open
 
 * Watch tree and scheduler: Ilia set "a limit of 20, something very big" (recorded as the depth cap; to confirm whether he meant depth or the number of threads with deep research). Still open: number of threads with deep research, whether the judge asks Ilia, deep research at night.

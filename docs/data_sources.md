@@ -54,7 +54,7 @@ Avoid: Telegram user clients (Telegram terms forbid aggregating platform data an
 * Storing search results: not addressed. Section 1.7 says the Services do not include Output.
 * Tavily may "use, process, analyze, and retain Customer Input ... and Outputs ... for purposes of training" (section 6.5), and the privacy policy says query data may be used to improve future responses. So Tavily sees and keeps which companies we search for.
 * Free tier limits are at Tavily's discretion (section 5).
-* Status: on hold until Ilia decides (ask Tavily about section 6.4, accept the risk, or use another search service).
+* Status: Ilia accepted the risk on 1 December 2026. Free tier test may run (budget and measure in `docs/backlog.md` step 1b).
 
 ## Monthly cost now
 
