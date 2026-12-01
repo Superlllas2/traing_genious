@@ -19,7 +19,7 @@ Last updated: 1 December 2026.
   * Only one of three events touched a researched pattern, and weakly. Most items belong in All news.
   * Some filings are in Dutch, and one company trades mainly in Oslo.
 * Fable review of the hand test (1 December 2026). Main finding, checked: the AFM export misses most large caps (131 issuers since 2005; ASML, Philips, Ahold, KPN have none). Rough idea flow for pattern A: 14 to 56 a year, depending on the unknown share of real purchases. Changes: new backlog step 1a (dealings coverage, AFM terms, detail page backfill), patterns G (buyback completion) and H (share issue warning), no news drop made log only, new step 5 (test on past data), weekly idea flow count.
-* Step 1a mostly done (1 December 2026, while Ilia drove home): the missing dealings are in the AFM Wft directors register; the inside information, short positions and major holdings registers also have free exports. AFM terms allow reuse with source credit. FinancialReports takes Dutch filings from the AFM, about 3 hours after the issuer publishes. Coverage: 66 of 78 Dutch ISIN companies had dealings in 2026 across both registers, against 29 in MAR 19 alone. Raw insider buy candidates from the Wft register: about 84 to 115 a year (about 2 a week) before option and routine filters, so idea flow looks less of a risk than feared.
+* Step 1a mostly done (1 December 2026, while Ilia drove home): the missing dealings are in the AFM Wft directors register; the inside information, short positions and major holdings registers also have free exports. AFM terms allow reuse with source credit. FinancialReports appears to take most Dutch filings from the AFM (31 of 43 matched items had the same release time to the second), and the AFM releases them a median of about 3 hours after the issuer publishes. Coverage: 66 of 78 Dutch ISIN companies had dealings in 2026 across both registers, against 29 in MAR 19 alone. Raw insider buy candidates from the Wft register: at most about 84 to 115 a year. This is an upper bound from a proxy (approximate name matching, unchecked meaning of the value per share field, no removal of deals also in MAR 19, includes major shareholders and routine monthly buyers). The real number is lower; to be measured.
 
 ## In progress
 
@@ -30,6 +30,9 @@ Last updated: 1 December 2026.
 * `scripts/afm_backfill.py`, started 1 December 2026 about 15:50 as a detached process (not a timer): fetches about 2,845 MAR 19 detail pages for 2025 and 2026, one every 3 seconds, into `data/afm.db`. Sends a Telegram summary when done. Log: `data/afm_backfill.log`.
 
 ## Open problems
+
+* Two proposals in `docs/decisions.md` wait for Ilia: use the extra AFM registers, and accept the 3 hour AFM delay (no paid fast feed).
+* Before the step 1 collector: use the AFM `publicationdate` as the issuer's publication time, add readers for the Wft and inside information registers, measure FinancialReports against the AFM register, and define an entry time rule for Wft notices (they carry an obligation date, not a publication time).
 
 * EODHD news for `ASML.AS` returned an unrelated article (Seagate). Relevance must be measured in the source test.
 * FinancialReports `countries=NL` includes companies listed outside Amsterdam and routine forms.

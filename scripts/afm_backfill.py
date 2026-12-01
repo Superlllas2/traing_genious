@@ -172,7 +172,8 @@ def main():
 
     todo = [r[0] for r in con.execute(
         """SELECT meldingid FROM mar19_notices
-           WHERE detail_status IS NULL AND substr(transaction_date,1,4) BETWEEN ? AND ?
+           WHERE (detail_status IS NULL OR detail_status != 200)
+             AND substr(transaction_date,1,4) BETWEEN ? AND ?
            ORDER BY transaction_date DESC""", (str(a.from_year), str(a.to_year)))]
     log(f"{len(todo)} detail pages to fetch, about {len(todo) * PAUSE / 3600:.1f} hours")
 
@@ -202,7 +203,10 @@ def main():
         time.sleep(PAUSE)
     con.commit()
 
+    stopped = errors >= 10
     summary = summarise(con, a.from_year, a.to_year)
+    if stopped:
+        summary = "AFM backfill STOPPED after 10 errors in a row; rerun to retry.\n" + summary
     log("done\n" + summary)
     if a.notify:
         sys.path.insert(0, str(ROOT / "scripts"))
@@ -221,12 +225,12 @@ def summarise(con, y0, y1):
                 WHERE r.table_kind='transaction' AND r.kind='Koop' AND substr(n.transaction_date,1,4) BETWEEN ? AND ?""", *yr)
     koop10 = q("""SELECT COUNT(*) FROM (SELECT r.meldingid, SUM(r.price*r.quantity) v FROM mar19_rows r
                 JOIN mar19_notices n USING(meldingid)
-                WHERE r.table_kind='transaction' AND r.kind='Koop' AND r.price>0
+                WHERE r.table_kind='transaction' AND r.kind='Koop' AND r.price>0 AND r.unit='EUR'
                   AND substr(n.transaction_date,1,4) BETWEEN ? AND ? GROUP BY r.meldingid) WHERE v>=10000""", *yr)
     return (f"AFM backfill finished ({y0} to {y1}).\n"
             f"Notices: {total}, detail pages fetched: {fetched}\n"
             f"Notices with a purchase (Koop): {koop}\n"
-            f"Purchases with price above 0 and value of at least EUR 10,000: {koop10}\n"
+            f"Purchases in EUR with price above 0 and value of at least EUR 10,000: {koop10}\n"
             f"Not yet filtered for share plans or roles. Source: AFM register MAR 19.\n"
             f"Context, not advice.")
 

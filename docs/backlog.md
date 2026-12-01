@@ -21,7 +21,10 @@ Added 1 December 2026 after the Fable review of the hand test.
 - [ ] **Backfill detail pages** (2025 and 2026 started 1 December 2026, `scripts/afm_backfill.py`, data in `data/afm.db`): first all 2025 and 2026 notices (about 2,850 pages, at 1 page every 3 seconds about 2.4 hours), later 2017 to 2026 (about 9,000 pages, about 7.5 hours). Run at night. Read every transaction row. This replaces the 20 a day cap for the backfill only. Result: the real share of open market purchases above EUR 10,000, which decides how many pattern A ideas to expect.
 
 - [ ] **Add the Wft register to pattern A.** It has no role field and covers board members only; a buy is a rise in the ordinary share position with a value per share above 0. Check overlap with MAR 19 notices so a deal is not counted twice. First counts, Amsterdam listed issuers only (name matching approximate): position increases of at least EUR 10,000 that are not part of a same day group of 3 or more: 84 in 2024, 115 in 2025, 108 in 2026 to 30 November, from 24 to 33 issuers a year. Not yet filtered for option exercises (the value per share may be an exercise price) or routine buyers (for example one a.s.r. board member buys about EUR 11,700 every month, which P7238 would call routine). So the raw flow is about 2 a week; how many survive the filters is still to measure.
-- [ ] **Use the inside information register** as the official list of Dutch issuer press releases with publication time, next to FinancialReports.
+- [ ] **Use the inside information register** as the official list of Dutch issuer press releases with publication time, next to FinancialReports. Its `publicationdate` is the issuer's own time, so the document text check in step 1 is only needed for items the AFM lacks.
+- [ ] **Overlap measure:** share of FinancialReports items also in the AFM registers, and what FinancialReports adds (dual listings, document links). Decides whether the credit limited source stays.
+- [ ] **Wft entry time rule** for the test on past data: the export has an obligation date, not a publication time. Use that date plus a fixed delay (to be set from the overlap with MAR 19 notices).
+- [ ] **Match Wft with MAR 19** on issuer, surname and date within a few days, so one deal is not counted twice.
 
 ## 1. Seven day source test
 

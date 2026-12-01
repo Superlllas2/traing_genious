@@ -53,8 +53,8 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **The bar to beat is a world index ETF.** The 1895 fund was only an example. The app uses iShares Core MSCI World UCITS ETF, accumulating, traded in Amsterdam (`IWDA.AS` on EODHD, adjusted close), because dividends are reinvested and the price is in our data. It returned 15.5% from 28 Nov 2025 to 30 Nov 2026 (EODHD adjusted close). Replaces the 1895 fund in "The bar to beat"; the AEX stays the comparison for single ideas. (1 December 2026, the ETF choice is Claude's proposal, Ilia said any fund is fine)
 * **No broker yet.** Costs use a placeholder model until Ilia picks a broker: a fixed fee per trade plus half the spread per side, both stored as settings and labelled "assumption". Choosing a broker is Ilia's task, not the app's. (1 December 2026)
 
-* **Three more AFM registers in use.** The Wft directors register (dealings of large caps), the inside information register (press release titles with publication time) and, later, net short positions. All free; AFM terms allow reuse with source credit. (1 December 2026)
-* **Speed is not the edge.** The AFM releases filings a median of about 3 hours after the issuer, and FinancialReports follows the AFM. The app's patterns run for months, so this delay is accepted; no money is spent on faster feeds for now. (1 December 2026)
+* **Proposal, waiting for Ilia: three more AFM registers in use.** The Wft directors register (dealings of large caps), the inside information register (press release titles with publication time) and, later, net short positions. All free; AFM terms allow reuse with source credit. (1 December 2026)
+* **Proposal, waiting for Ilia: speed is not the edge.** The AFM releases filings a median of about 3 hours after the issuer, and FinancialReports follows the AFM. The app's patterns run for months, so this delay is accepted; no money is spent on faster feeds for now. (1 December 2026)
 
 ## Open
 
