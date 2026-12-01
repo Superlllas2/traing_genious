@@ -2,59 +2,100 @@
 
 Build steps in order. Each step has a short spec. Read `CLAUDE.md` for the rules and `docs/roadmap.md` for where each step fits in the final system.
 
+Updated 1 December 2026 after a plan review (Fable 5.2). Changes: hand test added as step 0, basic monitoring moved into step 1, more fields in step 1, collection continues after day 7, card P88 applied the way the paper did it, and labels, benchmark and sample size notes added to steps 3 and 4.
+
+## 0. Hand test (before step 1, about one hour)
+
+From `docs/product_concept.md`, "First version and build order".
+
+- [ ] Take three real Dutch news events from this week. Write by hand the thread and the Quick thinking report for each (Facts, Pattern, Price and volume).
+- [ ] Note for each part: easy to automate, hard, or needs data we do not have. Save the notes in `data/hand_test.md` (titles and article text stay out of git). Put only the conclusions in `docs/status.md`.
+
 ## 1. Seven day source test
 
 Goal: know what each source delivers for Dutch companies before the intake is built on it. Collect, measure, report. No AI analysis yet.
 
-- [ ] **Company list.** EODHD exchange symbol list for `AS`, common stocks only, saved to `data/nl_companies.csv` (ticker, name, ISIN, flag for ISIN starting with NL).
-- [ ] **Collector** `scripts/source_test.py`, every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night:
-  * FinancialReports: `GET https://api.financialreports.eu/filings/?countries=NL`, newest first, page only until a stored id. Store id, title, filing type, company, ISIN, release time, document URL, first seen time, credits charged (`X-Credits-Charged` header).
-  * AFM: daily at 08:00, XML export of the managers' transactions register. Store new `meldingid` values with their fields and first seen time.
-  * EODHD news: per company, `GET https://eodhd.com/api/news?s=<TICKER>.AS&limit=20`, every 2 hours by day, once at night. Store URL, title, date, tagged symbols, first seen, and one boolean: does the title or first 500 characters mention the company name or ticker. Do not store article text.
-  * Marketaux: `GET https://api.marketaux.com/v1/news/all?countries=nl`, every 30 minutes by day only. Store uuid, title, URL, published time, source, entity symbols, first seen. No article text.
-  * EODHD prices: daily at 23:00, last day prices for all `AS` stocks (bulk endpoint if the plan allows it) and the AEX.
-- [ ] **Storage** SQLite `data/source_test.db`. Run log `data/source_test.log` (time, source, new items, HTTP status, credits). Never log keys.
-- [ ] **Schedule** with a systemd user timer or cron.
-- [ ] **Safety:** 1 request a second per source, back off on 429 and 5xx, stop FinancialReports at 400 credits a month.
-- [ ] **Daily report** `docs/source_test_report.md`, numbers only plus at most 5 example titles per source per day: new items and companies covered, delay (median and 90th percentile of first seen minus published), EODHD news relevance share, FinancialReports counts by filing type and share of routine or foreign forms, AFM new dealings and days from transaction to first seen, overlap between sources, credits and calls used, errors.
-- [ ] **After 7 days:** stop the collector part that only serves the test, and write keep, drop or unsure per source at the top of the report.
+### Company list
+
+- [ ] EODHD exchange symbol list for `AS`, common stocks only, saved to `data/nl_companies.csv`: ticker, name, ISIN, flag for ISIN starting with NL, LEI (the AFM register matches on LEI, not ISIN), index membership (AEX, AMX, AScX, or none) as the size label that `docs/decisions.md` requires.
+- [ ] Name variants per company for matching: legal name, short name, ticker, and common Dutch forms (for example with and without "N.V.", "Koninklijke").
+- [ ] Save a dated copy of the list every day (`data/companies/YYYY-MM-DD.csv`) to catch listings, delistings and takeovers.
+
+### Collector `scripts/source_test.py`
+
+Every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night, unless a source says otherwise below.
+
+- [ ] **Every item** stores: source, source id, published time (as given, plus converted to UTC), first seen time (UTC), the time of the previous successful poll of that source, and a `backfill` flag. The first run of every source sets `backfill` to true for everything it finds, so old items never get a false first seen time.
+- [ ] **FinancialReports:** `GET https://api.financialreports.eu/filings/?countries=NL`, newest first, page only until a stored id, at most 3 pages a run (first run: at most 5). Every 30 minutes by day, every 3 hours at night. Store id, title, filing type, company, ISIN, release time, document URL, first seen, credits charged (`X-Credits-Charged` header). Budget check: about 25 to 35 calls a day uses about 245 credits in 7 days; the hard stop stays at 400 a month.
+- [ ] **AFM:** XML export of the managers' transactions register every 2 hours from 08:00 to 22:00 (a daily poll can only measure delay in whole days). Store new `meldingid` values with their fields and first seen. For each new notice, fetch its detail page once (at most 20 a day, 1 request every 3 seconds) and store transaction type, price, volume and value. Pattern A in step 4 needs the transaction type.
+- [ ] **EODHD news:** per company, `GET https://eodhd.com/api/news?s=<TICKER>.AS&limit=20`, every 2 hours by day, once at night. Store URL, title, date, tagged symbols, language, first seen, and the match result: which name variant or ticker matched, and where (title, or first 500 characters). Do not store article text.
+- [ ] **Marketaux:** `GET https://api.marketaux.com/v1/news/all?countries=nl`, every 30 minutes by day only. Store uuid, title, URL, published time, source, entity symbols, language, first seen. Per call, store the number returned and the total found the API reports, to see if the free plan caps coverage. No article text.
+- [ ] **EODHD prices:** daily for all `AS` stocks (bulk endpoint if the plan allows it) and the AEX: open, high, low, close, adjusted close, volume. Poll from 17:45 every 15 minutes until the day's bar appears, then once more at 23:00. Record when the bar first appeared. The evening digest at 18:15 depends on this time.
+
+### Storage, safety and monitoring
+
+- [ ] SQLite `data/source_test.db`, with tables named and shaped as the engine will use them (`items`, `companies`, `prices`, see `docs/roadmap.md`, "Rules every slice follows"). One reader module per source with the same interface. Run log `data/source_test.log` (time, source, new items, HTTP status, credits).
+- [ ] **Keys never in logs.** EODHD and Marketaux take the key in the URL. Strip the query string before logging any URL, error or traceback.
+- [ ] 1 request a second per source, back off on 429 and 5xx, stop FinancialReports at 400 credits a month.
+- [ ] **Basic monitoring from day one** (needs `TELEGRAM_CHAT_ID`, see step 2): a message when a source fails twice in a row or a run crashes, and one heartbeat message each evening with items per source and credits used. Check that the sender reports a failed send; `research_pipeline/notify.py` only logs it and carries on.
+- [ ] Schedule with a systemd user timer.
+
+### Daily report
+
+- [ ] Numbers go to `docs/source_test_report.md` (committed): new items and companies covered, delay (median and 90th percentile of first seen minus published, shown next to the poll interval, since a measured delay can never be shorter than the poll gap), EODHD news relevance share, FinancialReports counts by filing type and share of routine or foreign forms, AFM new dealings by transaction type and days from transaction to first seen, time the price bar appeared, overlap between sources, share of Dutch language items, Marketaux returned against total found, credits and calls used, errors. Backfill items are left out of all delay numbers.
+- [ ] Example titles (at most 5 per source per day) go to `data/source_test_examples.md` only, never into git.
+
+### After 7 days
+
+- [ ] Write keep, drop or unsure per source at the top of the report.
+- [ ] Keep collecting prices, AFM and FinancialReports without a break; they become the intake for steps 3 and 4 and the log that starts on day one. Stop only what served the test alone (for example the comparison counters), and the losing news source if one is dropped.
 
 ## 2. Telegram monitoring
 
-- [ ] Find the chat id (see `docs/status.md`), add `TELEGRAM_CHAT_ID` to `.env`.
+- [ ] Find the chat id (see `docs/status.md`), add `TELEGRAM_CHAT_ID` to `.env`. Needed before step 1 starts.
 - [ ] Sender: reuse `research_pipeline/notify.py` or write `scripts/telegram_notify.py`. Send only to `TELEGRAM_CHAT_ID`.
-- [ ] **Alerts, immediately:** a source failing with 429 or 5xx twice in a row, a crashed run, FinancialReports credits above 400, a source with zero items for 6 hours during the day.
+- [ ] **Alerts, immediately:** a source failing with 429 or 5xx twice in a row, a crashed run, FinancialReports credits above 400, a source with zero items for 6 hours on a trading day. Use a hand kept list of Euronext Amsterdam holidays (not scraped from the Euronext site) so weekends and holidays do not trigger it.
 - [ ] **On start:** company count and which sources answered.
 - [ ] **`/status` command:** small listener (getUpdates long polling, systemd user service), answers only `TELEGRAM_CHAT_ID` with the latest numbers.
 - [ ] Style: plain text, short lines, numbers first, no emojis.
 
 ## 3. Daily digests (rule based, no AI)
 
-- [ ] **Morning, 08:30, "Overnight in Dutch stocks":** new AFM director dealings (fetch the detail page only for new notices, at most 20 a day, 1 request every 3 seconds, to add type, price, volume, value), and notable FinancialReports filings grouped as results, guidance or warnings, buybacks, major holdings, management changes, other. Filter out Form 8.x, NAV reports and companies not on the Amsterdam list. At most 8 filings.
-- [ ] **Evening, 18:15, "Today in Dutch stocks":** top 5 risers and fallers (close to close, with a stated minimum volume), each with volume against its 20 day average and whether there was news or a filing that day; one research note line when relevant (no news drops tend to reverse, drops on bad news tend to drift, P88, US data 1980 to 2000); attention spikes once 3 days of history exist; late filings and dealings; one playbook line when an item matches a signal.
+General rules for every digest:
+
+- [ ] Every line is labelled: fact (with source link), research backed (with paper id and data years), or reasoning.
+- [ ] Every digest ends with "Context, not advice."
+- [ ] "No news" is always written as "no news found in our sources", because the sources miss items.
+
+Digests:
+
+- [ ] **Morning, 08:30, "Overnight in Dutch stocks":** new AFM director dealings with type, price, volume and value (from the detail pages fetched in step 1), and notable FinancialReports filings grouped as results, guidance or warnings, buybacks, major holdings, management changes, other. Filter out Form 8.x, NAV reports and companies not on the Amsterdam list. At most 8 filings.
+- [ ] **Evening, 18:15, "Today in Dutch stocks":** top 5 risers and fallers (close to close, with a stated minimum volume), each with its move against the AEX, volume against its 20 day average, and whether news or a filing was found that day; attention spikes once 3 days of history exist; late filings and dealings; one playbook line when an item matches a signal. No research line from card P88 on a one day move: the paper measured moves over a whole month (see step 4).
 - [ ] Log every digest and the items in it to the database.
 - [ ] No buy or sell wording, no full article text, links allowed.
 
 ## 4. Watch items with follow up
 
-- [ ] When a digest item matches a pattern in the table below, create a watch item. Use only these patterns; direction, window and paper come from this table.
+- [ ] When an item matches a pattern in the table below, create a watch item. Use only these patterns; direction, window and paper come from this table.
 
   | Pattern | Trigger | Direction against the AEX | Window | Source |
   | --- | --- | --- | --- | --- |
-  | A. Insider buying | Open market purchase by a CEO, CFO or director (AFM register) | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
-  | No news drop | Fall in the evening digest's bottom 5 with no news or filing found that day | Beats | 1 month | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month). Not in the playbook; label it "research card, not a playbook signal" |
-  | B. Estimate backed upgrade | Upgrade plus raised estimates | Beats | 1 month | Playbook signal B (P354). Needs analyst data we do not have yet; skip for now |
+  | A. Insider buying | Open market purchase by a CEO, CFO or director (AFM register, transaction type from the detail page) | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
+  | No news monthly drop | Checked once a month, after the last trading day: the Amsterdam stocks with the largest fall over the calendar month, with no news or filing found in our sources during that month. How many to take is the app's choice (start with the bottom 5); the card gives no threshold | Beats | 1 month, starting at the close of the week after the month ends (the paper skips the first week) | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month, adjusted for size and book to market, not against an index). Not in the playbook; label it "research card, not a playbook signal" |
+  | B. Estimate backed upgrade | Upgrade plus raised estimates | Beats | 1 month | Playbook signal B (P354). Needs analyst data we do not have; skip for now |
   | C. Big wording change in an annual report | Large text change against last year's report | Trails | 6 months | Playbook signal C (P6261). Needs report text comparison; later |
-  | D. Late earnings date | Report date later than usual | Trails | Until the report | Playbook signal D (P5951). Only when the report date is known |
-  | E. Downgrade or first going concern opinion | Rating downgrade or auditor going concern | Trails | 12 months | Playbook signal E (P5978, P3780) |
+  | D. Late earnings date | Report date later than usual | Trails | Until the report | Playbook signal D (P5951). Needs an earnings calendar source we do not have; skip until we find one |
+  | E. Downgrade or first going concern opinion | Rating downgrade or auditor going concern | Trails | 12 months | Playbook signal E (P5978, P3780). Needs rating and auditor opinion data we do not have; skip until we find a source |
   | F. Bad news at a linked company | | | | Skip: the playbook gives no single window |
 
-- [ ] The benchmark is the AEX. That is the app's choice; the papers used a market or sector benchmark. Say so in the follow up message.
+- [ ] **Benchmark.** The AEX, using its price index; say so in every follow up. The papers used a market or size and book to market adjusted benchmark, and the AEX is large cap while the signals are stronger in small stocks. Also log the return against the equal weighted average of all Amsterdam stocks in the company list, as a second comparison. Over 6 to 12 months dividends matter; note that both sides are price returns.
+- [ ] **No look ahead.** The start price is the first close after the item's first seen time, never an earlier close. Log both the start price and the AEX level at that close.
 - [ ] Every pattern line shows the paper and its data years, and that the evidence is from US data and untested on Dutch stocks.
-- [ ] Append only table: id, created time, company, ticker, pattern, paper, expected direction against the AEX, window end, price and AEX level at creation. Log every match, also the ones not shown.
+- [ ] Append only table: id, created time, company, ticker, size label, pattern, paper, expected direction against the AEX, start close date, window end, price and AEX level at the start close. Log every match, also the ones not shown.
 - [ ] Message: `WATCH #id company`, what happened, pattern line with paper and data years, `Expect: beats / trails the AEX by <date>.`, `Context, not advice.`
-- [ ] Each morning, check ended windows: stock return minus AEX return. Message: `CHECK #id company: HIT or MISSED`, the numbers, up to 3 news or filings from the window, running tally overall and per pattern, `Reply /why <id>`.
-- [ ] `/why <id>`: local model (settings from `research_pipeline`) explains the result from the window's filings, news titles and price path. Starts with "Model's reasoning, not verified:". Under 120 words. Logged.
+- [ ] Each morning, check ended windows: stock return minus AEX return, and minus the all stocks average. Message: `CHECK #id company: HIT or MISSED`, the size of the difference in percentage points (not only hit or missed, so small noise wins are visible), up to 3 news or filings from the window, running tally overall and per pattern, `Reply /why <id>`.
+- [ ] **Tally honesty line** (playbook guardrail "Track record"): show how many checked items each pattern has and how far it is from meaning anything. Model's own calculation, not from the playbook: telling a 60% hit rate from 50% needs about 200 independent items, and 55% from 50% about 800. Items of the same company with overlapping windows are not independent.
+- [ ] `/why <id>`: local model (settings from `research_pipeline`) explains the result from the window's filings, news titles and price path. Pass all numbers in; the prompt forbids new numbers. Starts with "Model's reasoning, not verified:". Under 120 words. Logged.
 - [ ] Keep the watcher running until every open item is checked.
 
 ## Later
@@ -62,4 +103,6 @@ Goal: know what each source delivers for Dutch companies before the intake is bu
 - [ ] Light layer model test: about 200 hand labelled Dutch items, measure error rate and speed of one or two local models.
 - [ ] Technical spec of the engine: database tables, API, light layer prompt, log format.
 - [ ] Engine version zero: intake, light layer, threads, Quick thinking (Facts, Pattern, Price and volume), log.
+- [ ] Measure the success measure in `docs/decisions.md`: Recommended against All news, once the feed has both tabs.
+- [ ] Terms check for EODHD news, Marketaux and the AFM register, written into `docs/data_sources.md`. FinancialReports terms forbid "systematic extraction" (`docs/data_sources_checks.md` section 6); confirm that polling for personal use is fine.
 - [ ] Research round 3 (Europe evidence first) with `research_pipeline`, writing to `research/v2`.

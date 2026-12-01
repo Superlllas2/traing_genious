@@ -1,19 +1,23 @@
 # Decisions
 
-Last updated: 12 November 2026
+Last updated: 1 December 2026
+
+Entries without a date were made on or before 12 November 2026. When a later decision replaces an earlier one, the earlier one stays here, marked as replaced.
 
 ## Decided
 
 * **Product shape.** A feed with a light thinking layer on every item, two tabs (Recommended and All news), threads of linked news, and a Run thinking button that runs the layers as tests.
 * **Depth in version zero.** Quick only (Facts, Pattern, Price and volume).
-* **Markets.** Europe first, not the US. Start with the Netherlands plus three big markets (proposed: Germany, France, United Kingdom).
+* **Markets.** Europe first, not the US. Start with the Netherlands plus three big markets (proposed: Germany, France, United Kingdom). *Replaced on 1 December 2026 by "Netherlands only first".*
 * **No watchlist limit.** Read all news. Track a company when its news looks important enough.
 * **Company size is always stored.** Research shows signals are stronger in small stocks but trading them costs far more (round trip about 3.81% for the smallest against 0.57% for the largest, P5990). Every item carries a size label and small stocks get a cost warning.
-* **First interface.** Telegram. Start with a private channel, open it to others later by hand.
+* **First interface.** Telegram. Start with a private channel, open it to others later by hand. *Limited on 1 December 2026: see "Personal use only".*
 * **Proof.** Nothing is concluded before it is tested. Ilia forward tests through the log. The log starts on day one and is never edited.
 * **Success measure.** After three months, did Recommended items come before unusual price moves more often than All news items did?
 
 * **One repository.** Everything needed for development lives in this repository, including the research text files under `research/`. The research database and the PDFs stay on the Spark.
+
+* **No paid data.** Version zero uses free sources only. (18 November 2026) *Replaced on 1 December 2026 by "Paid data is OK, kept small".*
 
 * **Netherlands only first.** Version zero covers Dutch listed companies. Germany, France and the UK come after the Dutch test works. (1 December 2026)
 * **Paid data is OK, kept small.** Ilia is ready to pay for general news and filings. Plan: EODHD EOD Historical Data ($19.99 a month, prices plus its news feed), FinancialReports free key for filings, AFM registers free. Marketaux Basic ($29 a month) only if EODHD's news misses Dutch companies. Replaces the earlier "no paid data" decision of 18 November. (1 December 2026)
@@ -22,9 +26,14 @@ Last updated: 12 November 2026
 * **Nothing built yet.** The Telegram, digest and watch prompts of 1 December were specs, not running code. They live in `docs/backlog.md` and are built on the Spark in order. (1 December 2026)
 
 * **Keys in the project root.** `.env` lives in the repository folder, git ignored, mode 600. (1 December 2026)
+* **Personal use only.** Everything the app sends goes to Ilia alone. Opening the Telegram channel to others, or the subscription ideas in `docs/product_concept.md`, needs a licence check per source first, as `CLAUDE.md` requires. (1 December 2026)
+* **Card P88 used as in the paper.** The no news drop pattern uses a fall over a whole calendar month with no news found that month, and starts one week after the month ends. It is not applied to one day moves, and the evening digest carries no P88 research line. The paper's 0.56% is adjusted for size and book to market, not measured against the AEX. (1 December 2026, after the plan review)
+* **Source test changes.** Basic Telegram alerts and a daily heartbeat run from the first day of the source test. First runs are marked as backfill. AFM is polled every 2 hours with detail pages for new notices. Prices, AFM and FinancialReports keep running after day 7. Example titles stay in `data/`, never in git. Details in `docs/backlog.md` step 1. (1 December 2026, after the plan review)
+* **Second benchmark.** Watch items are compared with the AEX and, as a second line, with the equal weighted average of all Amsterdam stocks in the company list. The start price is the first close after first seen. (1 December 2026, after the plan review)
+* **Patterns D and E wait for data.** Neither has a data source yet (earnings calendar; ratings and auditor opinions). Both are skipped until one is found. (1 December 2026)
 
 ## Open
 
-* Data sources: proposed in [data_sources.md](data_sources.md). Waiting for the open checks run from the Spark.
+* Success measure timing. Pattern A needs 6 months and pattern E 12 months, but the success measure judges after three months. Decide whether to judge the feed (Recommended against All news) at three months and the watch patterns separately, later.
 * Which model runs the light layer, and its measured error rate on a labelled test set.
 * Research round 3 themes and order (Europe evidence first).

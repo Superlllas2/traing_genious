@@ -1,10 +1,41 @@
 # Data sources for version zero
 
-As of 18 November 2026. Markets: Netherlands, Germany, France, United Kingdom.
+Updated 1 December 2026. Market: Netherlands only (see `docs/decisions.md`). Test results from the Spark are in `docs/data_sources_checks.md`.
 
-Director dealings and company announcements can be read for free from official or near official sources in all four markets. The one exception is fast UK news: the London Stock Exchange's news service (RNS) is licensed. Version zero costs nothing: prices come from free sources while we test.
+## Current plan (Netherlands)
 
-## Pick per item
+| Item | Source | Cost | Status |
+| --- | --- | --- | --- |
+| Daily prices, AEX | EODHD EOD Historical Data, exchange code `AS` | $19.99 a month | Key set, test call worked on 1 December 2026 |
+| General news | EODHD news API | Included in the plan above (5 calls a request) | Works, but can return unrelated articles; relevance is measured in the source test |
+| Second news source | Marketaux, free plan | Free, 100 requests a day | Key set, for comparison. Basic plan ($29 a month) only if EODHD news misses Dutch companies |
+| Filings with release time | FinancialReports (FinancialFilings) API | 500 free credits a month, then 1 cent a credit; stop at 400 unless Ilia agrees to pay | Key set. `countries=NL` includes companies listed elsewhere and routine forms; filter to the Amsterdam list |
+| Director dealings | AFM register of managers' transactions, XML export | Free | Works. Price and volume only on each notice's detail page |
+| Company size | Index membership (AEX, AMX, AScX) | Free | Planned in the source test company list |
+| Alerts to Ilia | Telegram bot | Free | Bot created, chat id still missing |
+
+Rejected, with the reason (details in `docs/data_sources_checks.md` and `CLAUDE.md`): GDELT (refuses requests), Stooq (browser check), Euronext site and EQS (terms forbid automated collection or AI use), NewsAPI free (development only, 24 hour delay), TradingView (no data API, automation forbidden).
+
+Open: a terms check for EODHD news, Marketaux and the AFM register, and confirmation that polling FinancialReports for personal use fits its terms (they forbid "systematic extraction"). See `docs/backlog.md`, Later.
+
+## Monthly cost now
+
+| Item | Cost |
+| --- | --- |
+| EODHD EOD Historical Data | $19.99 |
+| FinancialReports | $0 while under 400 credits a month |
+| Marketaux, AFM, Telegram | $0 |
+
+---
+
+## Earlier plan for four markets (18 November 2026, replaced)
+
+Kept for reference, for when Germany, France and the UK are added. Several picks below were rejected after testing: Euronext, EQS, GDELT and Stooq. The "version zero costs nothing" plan was replaced by the paid data decision of 1 December 2026.
+
+Director dealings and company announcements can be read for free from official or near official sources in all four markets. The one exception is fast UK news: the London Stock Exchange's news service (RNS) is licensed.
+
+### Pick per item (earlier plan)
+
 
 | Item | Version zero pick | Cost | Why | Later |
 | --- | --- | --- | --- | --- |
@@ -23,7 +54,7 @@ Director dealings and company announcements can be read for free from official o
 
 Stooq may not cover every exchange or keep delisted stocks. Both matter for honest backtests, so they are on the open checks list. If Stooq falls short, EODHD is the paid fix.
 
-## Notes per market
+### Notes per market
 
 **Netherlands.** The AFM register of managers' transactions has a date filter, a search box, and a CSV and XML export of the results ([AFM register](https://afm.nl/en/sector/registers/meldingenregisters/transacties-leidinggevenden-mar19-)). It listed 9,607 notifications on 18 November 2026. Third party trackers report history from October 2005.
 
@@ -35,22 +66,22 @@ Stooq may not cover every exchange or keep delisted stocks. Both matter for hone
 
 **Euronext.** The company press releases page lists every release for Amsterdam and Paris issuers with the time to the minute, the distributor (EQS, GlobeNewswire, Business Wire, Les Echos and others) and a topic, including "Mandatory notification of trade primary insiders" and "Major shareholding notifications" ([Euronext](https://live.euronext.com/en/listview/company-press-releases/404/Persberichten)).
 
-## One paid option that covers everything
+### One paid option that covers everything
 
 FinancialReports (now also called FinancialFilings) collects filings from regulators across Europe into one API, including MAR Article 19 director dealings. It claims processing within about 5 minutes and coverage of about 97% of the STOXX Europe 600 ([FinancialFilings](https://financialfilings.com/for/hedge-funds/)). There is a free API allowance; larger plans are priced on request. These are the vendor's own claims. It is worth a trial before building four separate readers, and it is the obvious upgrade if one of the free sources breaks.
 
-## Coming later: one EU access point
+### Coming later: one EU access point
 
 ESMA's European Single Access Point opens to the public by July 2027. Market abuse disclosures, which include director dealings, join in phase 2 from January 2028 ([Regnology](https://www.regnology.net/en/resources/regulatory-topics/european-single-access-point-esap/)). From then on one source could replace the national ones for the EU markets. The UK is outside it.
 
-## Rules the intake must follow
+## Rules the intake must follow (still valid)
 
 * **Two timestamps per item.** The time the source says it was published, and the time we first saw it. The log uses the second one, so results never use information before we had it.
 * **Keep the source link.** Every fact in the app points to its original notice.
 * **Read, do not republish.** The free sources allow reading. A public Telegram channel or a paid product that reposts announcement text needs a licence check per source first. For the UK this is certain: RNS redistribution is licensed.
 * **Respect limits.** Poll each source at a polite interval, identify the app in the request, and stop on errors.
 
-## Open checks, to run from the Spark
+### Open checks, run from the Spark on 18 and 19 November 2026 (results in `docs/data_sources_checks.md`)
 
 - [ ] AFM export: which fields the CSV holds (time, type, price, volume) and how fast new notices appear
 - [ ] BDIF: does the RSS feed and search work from a Dutch IP address
@@ -61,7 +92,7 @@ ESMA's European Single Access Point opens to the public by July 2027. Market abu
 - [ ] GDELT: how many items a day mention companies from the four markets
 - [ ] Stooq: which of Euronext Amsterdam, Euronext Paris, Xetra and London it covers, and whether delisted stocks stay in
 
-## Monthly cost
+### Monthly cost (earlier plan)
 
 | Phase | Items | Cost |
 | --- | --- | --- |
