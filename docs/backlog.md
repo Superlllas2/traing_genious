@@ -127,7 +127,7 @@ Live logging alone is too slow to prove anything: at 14 to 56 pattern A ideas a 
 
 ## Later
 
-- [ ] **Fund benchmark.** Find a daily price (NAV) source for the 1895 Wereld Aandelen Enhanced Index Fonds (the bar to beat, see `docs/decisions.md`). Add it as a third comparison line in the watch item checks and in the yearly result.
+- [ ] **Fund benchmark.** Collect `IWDA.AS` daily (adjusted close) with the other prices. Add it as a third comparison line in the watch item checks and in the yearly result.
 - [ ] **Trade notebook, first version.** A Telegram command `/trade` to log Ilia's own trades: date, company, side, size, price, costs, the watch item or thread it relates to (if any), and a required field for his reasoning, written before the result is known. Append only. Monthly report: his trades against the app's watch items and against the fund. Broker connection comes later (see `docs/roadmap.md`).
 - [ ] Light layer model test: about 200 hand labelled Dutch items, measure error rate and speed of one or two local models.
 - [ ] Technical spec of the engine: database tables, API, light layer prompt, log format.

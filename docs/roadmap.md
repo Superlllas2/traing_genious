@@ -18,7 +18,7 @@ A personal research assistant that does what a professional trader's head does, 
 8. **What did I do, and why?** A trade notebook holds Ilia's own trades with his written reasoning, so his decisions are measured too, not only the app's ideas.
 9. **What should I learn?** In the far future, the app compares a trader's reasoning with what happened and suggests lessons from the research library that fit his mistakes and strengths.
 
-**The bar to beat:** the 1895 Wereld Aandelen Enhanced Index Fonds after its fees, measured against Ilia's results after trading costs and taxes over the same period. The app aims at few, slow, well reasoned ideas: each with its evidence, a window, what would prove it wrong, and the costs.
+**The bar to beat:** a world index ETF (iShares Core MSCI World, `IWDA.AS`) after its costs, measured against Ilia's results after trading costs and taxes over the same period. The app aims at few, slow, well reasoned ideas: each with its evidence, a window, what would prove it wrong, and the costs.
 
 Ilia reads, judges and decides. The app never trades. For Ilia's private use it may suggest trades in buy or sell wording; how this works for other users is decided later, with the legal check of phase 6. Full description: `docs/product_concept.md`. Evidence: `docs/playbook_v1.md`.
 
