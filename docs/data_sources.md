@@ -28,6 +28,23 @@ Open: a terms check for EODHD news, Marketaux and the AFM register, and confirma
 * **Timing:** in the inside information register the AFM release time is a median of about 3 hours after the issuer's publication time in 2026 (90th percentile about 20 hours). Of 147 FinancialReports items from 2026 on disk, 43 matched an AFM register item by title, and 31 of those had the same release time to the second. So for most Dutch filings FinancialReports appears to take them from the AFM and is not faster (model's reading of the match, not confirmed by the vendor). It does add items the AFM lacks (for example Envipco's Oslo releases).
 * **What this means:** for fast news neither source is early; the issuer's own publication comes first. For the app's slow patterns (windows of months) a delay of hours does not matter.
 
+## Wider news sources: research of 1 December 2026 (Fable 5.2, not yet decided)
+
+Goal: local press coverage (Dutch, Greek, Norwegian and so on), an awareness measure, and deep research for one thread. Ranked shortlist:
+
+| Rank | Option | Cost | What it gives | Terms risk |
+| --- | --- | --- | --- | --- |
+| 1 | Own reader for news site RSS feeds (feedparser; trafilatura for text) | $0 | Coverage; own counts for awareness | Low if only feed headlines and summaries are read. NOS terms allow private non commercial use but forbid AI bots on the website without permission. Other outlets' terms unchecked |
+| 2 | Google News search feeds per company and language | $0 | Best coverage and awareness found: "Envipco" in Greek gave 54 items from Greek finance sites, Norwegian 100 (cap), Dutch 26 | Medium to high: robots.txt disallows it, the only terms found (2006) forbid robots. Needs Ilia's decision |
+| 3 | GDELT bulk files (not the refused API) | $0 | Awareness history, 65 languages | Low: "unlimited and unrestricted use" with citation. Finance press looked thin in one sample; test one week |
+| 4 | Search API for deep research: Tavily (1,000 free credits a month) or Brave ($5 per 1,000, card needed) | $0 to $5 | On demand research for one thread | Brave forbids storing results; keep links and own notes only |
+| 5 | Event Registry (newsapi.ai) | $90 a month | 150,000 outlets, 50+ languages, archive to 2014 | Unchecked; only if 1 to 3 fall short, after a free test |
+| 6 | Wikipedia page views | $0 | Attention gauge, large caps only | Low |
+
+Avoid: Telegram user clients (Telegram terms forbid aggregating platform data and AI use), Reddit (API approval and AI permission needed), X API ($0.005 per post), StockTwits, SearXNG (scrapes engines), Google Custom Search API (closed to new customers), Bing Search API (retired 2025).
+
+Open: whether the Greek coverage came before the Envipco price fall (the sample counted 14 items on 28 November, after the fall) is not yet checked.
+
 ## Monthly cost now
 
 | Item | Cost |
