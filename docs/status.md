@@ -11,6 +11,12 @@ Last updated: 1 December 2026.
 * API keys for EODHD, FinancialReports and Marketaux are in `.env` on the Spark (move it from `~/.env` to the project root). All four test calls returned data on 1 December 2026.
 * SSH from the Mac works through the NVIDIA Sync entry (`ssh SparkD13E`, Tailscale address).
 * Plan review by Fable 5.2 (1 December 2026). Backlog, decisions and data sources updated: hand test added as step 0, monitoring and more fields moved into the source test, card P88 now used on monthly moves as in the paper, second benchmark, labels on digests. See `docs/decisions.md`.
+* Step 0 hand test done (1 December 2026). Three threads written by hand: Envipco, a.s.r., Alfen. Notes in `data/hand_test.md` (not in git). Conclusions:
+  * Finding events and grouping them by company works well with FinancialReports and AFM.
+  * Insider dealings need the AFM detail page: the Envipco "acquisitions" were share lending for a placement, and the a.s.r. "purchases" looked like an employee share plan (17% below market, about EUR 2,400 each). Pattern A rules tightened in the backlog.
+  * News coverage is the weak spot: EODHD had 0 Envipco articles while the stock fell 26% in four days on Greek press reports; Marketaux free returns only 3 articles per call.
+  * Only one of three events touched a researched pattern, and weakly. Most items belong in All news.
+  * Some filings are in Dutch, and one company trades mainly in Oslo.
 
 ## In progress
 
@@ -29,4 +35,4 @@ Last updated: 1 December 2026.
 
 ## Next
 
-See `docs/backlog.md`: step 0 (hand test), then find the Telegram chat id, then step 1.
+Send a Telegram test message, then `docs/backlog.md` step 1 (source test).

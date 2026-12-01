@@ -4,12 +4,12 @@ Build steps in order. Each step has a short spec. Read `CLAUDE.md` for the rules
 
 Updated 1 December 2026 after a plan review (Fable 5.2). Changes: hand test added as step 0, basic monitoring moved into step 1, more fields in step 1, collection continues after day 7, card P88 applied the way the paper did it, and labels, benchmark and sample size notes added to steps 3 and 4.
 
-## 0. Hand test (before step 1, about one hour)
+## 0. Hand test (done 1 December 2026)
 
 From `docs/product_concept.md`, "First version and build order".
 
-- [ ] Take three real Dutch news events from this week. Write by hand the thread and the Quick thinking report for each (Facts, Pattern, Price and volume).
-- [ ] Note for each part: easy to automate, hard, or needs data we do not have. Save the notes in `data/hand_test.md` (titles and article text stay out of git). Put only the conclusions in `docs/status.md`.
+- [x] Take three real Dutch news events from this week. Write by hand the thread and the Quick thinking report for each (Facts, Pattern, Price and volume).
+- [x] Note for each part: easy to automate, hard, or needs data we do not have. Save the notes in `data/hand_test.md` (titles and article text stay out of git). Put only the conclusions in `docs/status.md`.
 
 ## 1. Seven day source test
 
@@ -19,6 +19,7 @@ Goal: know what each source delivers for Dutch companies before the intake is bu
 
 - [ ] EODHD exchange symbol list for `AS`, common stocks only, saved to `data/nl_companies.csv`: ticker, name, ISIN, flag for ISIN starting with NL, LEI (the AFM register matches on LEI, not ISIN), index membership (AEX, AMX, AScX, or none) as the size label that `docs/decisions.md` requires.
 - [ ] Name variants per company for matching: legal name, short name, ticker, and common Dutch forms (for example with and without "N.V.", "Koninklijke").
+- [ ] Main venue per company (for example Envipco trades mostly in Oslo, in NOK; the Amsterdam line is thin). Flag dual listings.
 - [ ] Save a dated copy of the list every day (`data/companies/YYYY-MM-DD.csv`) to catch listings, delistings and takeovers.
 
 ### Collector `scripts/source_test.py`
@@ -41,6 +42,8 @@ Every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night, unl
 - [ ] Schedule with a systemd user timer.
 
 ### Daily report
+
+- [ ] **Did any source see it first?** For every Amsterdam stock that moved more than 5% against the AEX in a day (the app's threshold, not from a paper), check whether any source had an item on that company in the 24 hours before the close. The hand test found an Envipco fall of 26% in four days that started before any item in our sources.
 
 - [ ] Numbers go to `docs/source_test_report.md` (committed): new items and companies covered, delay (median and 90th percentile of first seen minus published, shown next to the poll interval, since a measured delay can never be shorter than the poll gap), EODHD news relevance share, FinancialReports counts by filing type and share of routine or foreign forms, AFM new dealings by transaction type and days from transaction to first seen, time the price bar appeared, overlap between sources, share of Dutch language items, Marketaux returned against total found, credits and calls used, errors. Backfill items are left out of all delay numbers.
 - [ ] Example titles (at most 5 per source per day) go to `data/source_test_examples.md` only, never into git.
@@ -80,7 +83,7 @@ Digests:
 
   | Pattern | Trigger | Direction against the AEX | Window | Source |
   | --- | --- | --- | --- | --- |
-  | A. Insider buying | Open market purchase by a CEO, CFO or director (AFM register, transaction type from the detail page) | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
+  | A. Insider buying | Open market purchase by a CEO, CFO or director: AFM detail page shows "Soort transactie" Koop, a price above 0, a trading venue, a value of at least EUR 10,000 (the app's choice, not from a paper), and a price within 5% of that day's range. Exclude same day groups of same size trades by several managers (likely an employee share plan) and any lending, pledge or transfer | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
   | No news monthly drop | Checked once a month, after the last trading day: the Amsterdam stocks with the largest fall over the calendar month, with no news or filing found in our sources during that month. How many to take is the app's choice (start with the bottom 5); the card gives no threshold | Beats | 1 month, starting at the close of the week after the month ends (the paper skips the first week) | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month, adjusted for size and book to market, not against an index). Not in the playbook; label it "research card, not a playbook signal" |
   | B. Estimate backed upgrade | Upgrade plus raised estimates | Beats | 1 month | Playbook signal B (P354). Needs analyst data we do not have; skip for now |
   | C. Big wording change in an annual report | Large text change against last year's report | Trails | 6 months | Playbook signal C (P6261). Needs report text comparison; later |
