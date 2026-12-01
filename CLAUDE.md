@@ -56,6 +56,18 @@ Known quirks:
 * FinancialReports `countries=NL` means registered in NL, so it includes companies listed elsewhere and routine forms (for example Form 8.x takeover disclosures). Filter to the Euronext Amsterdam list.
 * Rejected sources and why: GDELT (refuses requests), Stooq (browser check), Euronext site and EQS (terms forbid automated collection or AI use), NewsAPI free (development only, 24 hour delay), TradingView (no data API, automation forbidden).
 
+## Telegram message style
+
+Ilia is learning finance. Every message must be readable by a casual reader.
+
+* **Bottom line first.** One or two sentences in everyday words: what happened and what it means for him.
+* **Everyday words.** No jargon without an explanation. The first time a finance term appears, explain it in a few plain words in brackets, for example "placement (the company sold new shares to raise money)". Avoid abbreviations; write them out.
+* **Numbers with meaning.** "Fell 31%, from EUR 3.62 to EUR 2.50", not just "minus 31%". Say what is normal when it helps ("about 3 times the usual trading").
+* **Format for a phone.** Telegram HTML (`parse_mode=HTML`): bold section titles, short lines, a blank line between sections, at most about 15 visible lines. Longer detail goes in an expandable quote (`<blockquote expandable>`).
+* **Labels as fixed icons**, one per statement: ✅ fact (with source), 📚 research (with paper and years), 💭 the app's own reasoning. No other emojis.
+* **One "Words used" line at the end** when a message needed new terms, so Ilia learns them over time.
+* Still required: the label rules, no price targets, and "Context, not advice." at the end.
+
 ## Hard rules
 
 * **Keys** live in `.env` in the project root, with file mode 600. It is git ignored. Never print, log, commit or paste them. Load from the environment.

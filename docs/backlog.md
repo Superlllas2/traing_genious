@@ -76,7 +76,7 @@ Every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night, unl
 - [ ] **Alerts, immediately:** a source failing with 429 or 5xx twice in a row, a crashed run, FinancialReports credits above 400, a source with zero items for 6 hours on a trading day. Use a hand kept list of Euronext Amsterdam holidays (not scraped from the Euronext site) so weekends and holidays do not trigger it.
 - [ ] **On start:** company count and which sources answered.
 - [ ] **`/status` command:** small listener (getUpdates long polling, systemd user service), answers only `TELEGRAM_CHAT_ID` with the latest numbers.
-- [ ] Style: plain text, short lines, numbers first, no emojis.
+- [ ] Style: follow "Telegram message style" in `CLAUDE.md` (everyday words, terms explained, Telegram HTML formatting).
 
 ## 3. Daily digests (rule based, no AI)
 

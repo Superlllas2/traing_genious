@@ -56,6 +56,8 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **Three more AFM registers in use** (proposed by Claude, accepted by Ilia on 1 December 2026). The Wft directors register (dealings of large caps), the inside information register (press release titles with publication time) and, later, net short positions. All free; AFM terms allow reuse with source credit. (1 December 2026)
 * **Speed is not the edge** (proposed by Claude, accepted by Ilia on 1 December 2026). The AFM releases filings a median of about 3 hours after the issuer, and FinancialReports follows the AFM. The app's patterns run for months, so this delay is accepted; no money is spent on faster feeds for now. (1 December 2026)
 
+* **Telegram messages for a casual reader.** Everyday words, terms explained, bottom line first, Telegram HTML with fixed label icons and a short glossary. Rules in `CLAUDE.md`, "Telegram message style". Replaces the earlier "plain text, no emojis" style. (1 December 2026, Ilia's request)
+
 ## Open
 
 
