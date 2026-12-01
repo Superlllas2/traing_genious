@@ -18,6 +18,9 @@ Last updated: 12 November 2026
 * **Netherlands only first.** Version zero covers Dutch listed companies. Germany, France and the UK come after the Dutch test works. (1 December 2026)
 * **Paid data is OK, kept small.** Ilia is ready to pay for general news and filings. Plan: EODHD EOD Historical Data ($19.99 a month, prices plus its news feed), FinancialReports free key for filings, AFM registers free. Marketaux Basic ($29 a month) only if EODHD's news misses Dutch companies. Replaces the earlier "no paid data" decision of 18 November. (1 December 2026)
 
+* **Watch patterns.** Watch items use only the pattern table in `docs/backlog.md` step 4: A with a 6 month window, the no news drop from card P88 with a 1 month window, D only with a known report date, F skipped, AEX as benchmark. (1 December 2026)
+* **Nothing built yet.** The Telegram, digest and watch prompts of 1 December were specs, not running code. They live in `docs/backlog.md` and are built on the Spark in order. (1 December 2026)
+
 ## Open
 
 * Data sources: proposed in [data_sources.md](data_sources.md). Waiting for the open checks run from the Spark.

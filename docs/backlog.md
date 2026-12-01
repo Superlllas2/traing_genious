@@ -37,7 +37,20 @@ Goal: know what each source delivers for Dutch companies before the intake is bu
 
 ## 4. Watch items with follow up
 
-- [ ] When a digest item matches a pattern in `docs/playbook_v1.md`, create a watch item. Direction, window and paper come from the playbook text only. No clear direction or window in the playbook: no watch item.
+- [ ] When a digest item matches a pattern in the table below, create a watch item. Use only these patterns; direction, window and paper come from this table.
+
+  | Pattern | Trigger | Direction against the AEX | Window | Source |
+  | --- | --- | --- | --- | --- |
+  | A. Insider buying | Open market purchase by a CEO, CFO or director (AFM register) | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
+  | No news drop | Fall in the evening digest's bottom 5 with no news or filing found that day | Beats | 1 month | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month). Not in the playbook; label it "research card, not a playbook signal" |
+  | B. Estimate backed upgrade | Upgrade plus raised estimates | Beats | 1 month | Playbook signal B (P354). Needs analyst data we do not have yet; skip for now |
+  | C. Big wording change in an annual report | Large text change against last year's report | Trails | 6 months | Playbook signal C (P6261). Needs report text comparison; later |
+  | D. Late earnings date | Report date later than usual | Trails | Until the report | Playbook signal D (P5951). Only when the report date is known |
+  | E. Downgrade or first going concern opinion | Rating downgrade or auditor going concern | Trails | 12 months | Playbook signal E (P5978, P3780) |
+  | F. Bad news at a linked company | | | | Skip: the playbook gives no single window |
+
+- [ ] The benchmark is the AEX. That is the app's choice; the papers used a market or sector benchmark. Say so in the follow up message.
+- [ ] Every pattern line shows the paper and its data years, and that the evidence is from US data and untested on Dutch stocks.
 - [ ] Append only table: id, created time, company, ticker, pattern, paper, expected direction against the AEX, window end, price and AEX level at creation. Log every match, also the ones not shown.
 - [ ] Message: `WATCH #id company`, what happened, pattern line with paper and data years, `Expect: beats / trails the AEX by <date>.`, `Context, not advice.`
 - [ ] Each morning, check ended windows: stock return minus AEX return. Message: `CHECK #id company: HIT or MISSED`, the numbers, up to 3 news or filings from the window, running tally overall and per pattern, `Reply /why <id>`.
