@@ -28,7 +28,7 @@ Open: a terms check for EODHD news, Marketaux and the AFM register, and confirma
 * **Timing:** in the inside information register the AFM release time is a median of about 3 hours after the issuer's publication time in 2026 (90th percentile about 20 hours). Of 147 FinancialReports items from 2026 on disk, 43 matched an AFM register item by title, and 31 of those had the same release time to the second. So for most Dutch filings FinancialReports appears to take them from the AFM and is not faster (model's reading of the match, not confirmed by the vendor). It does add items the AFM lacks (for example Envipco's Oslo releases).
 * **What this means:** for fast news neither source is early; the issuer's own publication comes first. For the app's slow patterns (windows of months) a delay of hours does not matter.
 
-## Wider news sources: research of 1 December 2026 (Fable 5.2, not yet decided)
+## Wider news sources: research of 1 December 2026 (Fable 5.2) and Ilia's decisions
 
 Goal: local press coverage (Dutch, Greek, Norwegian and so on), an awareness measure, and deep research for one thread. Ranked shortlist:
 
@@ -43,7 +43,9 @@ Goal: local press coverage (Dutch, Greek, Norwegian and so on), an awareness mea
 
 Avoid: Telegram user clients (Telegram terms forbid aggregating platform data and AI use), Reddit (API approval and AI permission needed), X API ($0.005 per post), StockTwits, SearXNG (scrapes engines), Google Custom Search API (closed to new customers), Bing Search API (retired 2025).
 
-Open: whether the Greek coverage came before the Envipco price fall (the sample counted 14 items on 28 November, after the fall) is not yet checked.
+**Ilia's decisions (1 December 2026):** option 1 yes, headlines and summaries only. Option 2 yes, at human scale with a daily cap, terms risk accepted (rules in `docs/backlog.md` step 1b). Option 3: run the one week test. Option 4: test Tavily's free 1,000 searches; a paid plan only if it proves useful. Option 5: only if proven useful. Option 6 (Wikipedia page views): not answered yet.
+
+**Envipco timing check (1 December 2026, from the research sample, no new requests):** searching the company name gave no article on 24 or 25 November in Greek, Norwegian or Dutch. The arrest of the Greek partner's owners was in the Norwegian press (Finansavisen, citing CNN Greece) on 26 November at 14:17 GMT, the day the share fell 8.8%, and about 7 hours before Envipco's own statement. Greek outlets named Envipco from 27 November. So this source would have explained the move the same afternoon; it gave no early warning, and the fall of 24 and 25 November is still unexplained. Limits: one query per language on the company name only, publisher times (we have no first seen time), and the Norwegian feed hit its cap of 100 items.
 
 ## Monthly cost now
 

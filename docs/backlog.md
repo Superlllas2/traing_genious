@@ -18,13 +18,39 @@ Added 1 December 2026 after the Fable review of the hand test.
 - [x] **Find the missing dealings.** Done 1 December 2026: the Wft 5:48 register "bestuurders en commissarissen" has its own XML export (see `docs/data_sources.md`). Original note: The AFM export (`mar19` register) holds 9,643 notices from only 131 issuers since 2005. ASML, Philips, Ahold, KPN, Randstad, Wolters Kluwer, Prosus and BE Semiconductor have none; Adyen has one. FinancialReports had six Adyen dealings on 30 November titled "Directors' dealing (Wft 5:48)", none of them in the export. Find where these are published (a second AFM register or another export) and add it as a source. Cause not verified yet.
 - [x] **Coverage table** (first version, name matching approximate, `data/step1a/coverage.csv`): of 78 Amsterdam common stocks with an NL ISIN, 29 had MAR 19 dealings in 2026, 63 had Wft dealings, 66 had either. 73 had inside information releases. Still to do: compare with FinancialReports DIRS per company. Original spec: For every company on the Amsterdam list: dealings in the AFM export, in the second source if found, and FinancialReports DIRS items over the same months. Save the table in `data/`, the counts in the source test report.
 - [x] **AFM terms check.** Done: reuse allowed with AFM source credit, robots.txt allows the registers. See `docs/data_sources.md`. Original spec: Read the AFM site terms for automated reading of the register and detail pages. Write the result into `docs/data_sources.md`. Ask Ilia before the backfill if the terms are unclear.
-- [ ] **Backfill detail pages** (2025 and 2026 started 1 December 2026, `scripts/afm_backfill.py`, data in `data/afm.db`): first all 2025 and 2026 notices (about 2,850 pages, at 1 page every 3 seconds about 2.4 hours), later 2017 to 2026 (about 9,000 pages, about 7.5 hours). Run at night. Read every transaction row. This replaces the 20 a day cap for the backfill only. Result: the real share of open market purchases above EUR 10,000, which decides how many pattern A ideas to expect.
+- [x] **Backfill detail pages, 2025 and 2026.** Done 1 December 2026 with `scripts/afm_backfill.py`: 2,845 notices, all fetched and parsed, in `data/afm.db`. Still open: 2017 to 2024 (about 6,200 pages, about 5 hours, run at night) for the test on past data.
+- [x] **Count real purchases** (`scripts/mar19_purchase_funnel.py`, result in `data/pattern_a_candidates.csv`). MAR 19 register only, Amsterdam listed shares:
+
+  | Filter, in order | 2025 | 2026 to 25 Nov |
+  | --- | --- | --- |
+  | All notices | 1,453 | 1,392 |
+  | Purchase ("Koop") of an Amsterdam listed share | 169 | 246 |
+  | Price above 0, in EUR, on a trading venue | 78 | 99 |
+  | Value at least EUR 10,000 | 66 | 70 |
+  | Not a share plan group (3 or more persons, same day, same price) | 39 | 60 |
+  | Board member or top manager | 39 | 57 |
+  | Price within 5% of that day's range | 39 | 55 |
+  | Counting a company once a month | 9 | 21 |
+
+  Limits of this count: a few buyers dominate (2025: 29 of 39 notices are one TomTom board member and OCI's holding company; 2026: 19 of 55 are OCI's holding company). The EUR filter drops purchases in dollars or pounds on foreign exchanges (57 notices in 2025, 114 in 2026: Coca-Cola Europacific Partners, Shell, Unilever, Magnum), which may be real insider buys. The Wft register (large caps) is not in this count. No split yet between routine and opportunistic buyers.
+- [ ] **Purchases on foreign exchanges.** Decide how to treat Amsterdam listed companies whose managers buy in USD or GBP in New York or London: convert the value, and check the price against that exchange's range (needs prices for the foreign line).
 
 - [ ] **Add the Wft register to pattern A.** It has no role field and covers board members only; a buy is a rise in the ordinary share position with a value per share above 0. Check overlap with MAR 19 notices so a deal is not counted twice. First counts, Amsterdam listed issuers only (name matching approximate): position increases of at least EUR 10,000 that are not part of a same day group of 3 or more: 84 in 2024, 115 in 2025, 108 in 2026 to 30 November, from 24 to 33 issuers a year. Not yet filtered for option exercises (the value per share may be an exercise price) or routine buyers (for example one a.s.r. board member buys about EUR 11,700 every month, which P7238 would call routine). So the raw flow is about 2 a week; how many survive the filters is still to measure.
 - [ ] **Use the inside information register** as the official list of Dutch issuer press releases with publication time, next to FinancialReports. Its `publicationdate` is the issuer's own time, so the document text check in step 1 is only needed for items the AFM lacks.
 - [ ] **Overlap measure:** share of FinancialReports items also in the AFM registers, and what FinancialReports adds (dual listings, document links). Decides whether the credit limited source stays.
 - [ ] **Wft entry time rule** for the test on past data: the export has an obligation date, not a publication time. Use that date plus a fixed delay (to be set from the overlap with MAR 19 notices).
 - [ ] **Match Wft with MAR 19** on issuer, surname and date within a few days, so one deal is not counted twice.
+
+## 1b. Wider news sources (decided by Ilia on 1 December 2026, see `docs/decisions.md`)
+
+Goal: local press coverage, an awareness count (how many outlets write about a company each day), and deep research for single threads. Research and terms notes: `docs/data_sources.md`.
+
+- [ ] **RSS reader.** One reader module for news site feeds (start: NOS economie, FD, NU.nl economie, Telegraaf financieel, Naftemporiki, E24). Read the feed's headline, summary, link and time only; never fetch the article pages. Store with both timestamps. Check each outlet's terms before adding it and note the result in `docs/data_sources.md`.
+- [ ] **GDELT bulk files, one week test.** Download the 15 minute files for 7 days. Measure before deciding (written before the test): number of articles naming an Amsterdam listed company per day; share of the company list with at least one article in the week; for every stock that moved more than 5% against the AEX, was there an article in the 24 hours before the close that EODHD and the RSS feeds did not have. Proposal for the bar: keep GDELT if it adds such an article in at least 1 of 10 mover cases.
+- [ ] **Google News search feeds, human scale only.** Ilia accepted the terms risk on 1 December 2026, with a limit. Rules (the numbers are the app's choice): at most 30 searches a day in total and at least 2 minutes apart; only for companies with an open thread or watch entry, or a day move above 5% against the AEX; company name in Dutch, English and the language of the countries it works in; store headline, outlet, link, publisher time and our first seen time, nothing else; never fetch through Google to the article. The reader identifies itself honestly in the User Agent. On any 403, 429 or challenge page it stops for 24 hours and tells Ilia. It is never disguised as a browser and never works around a block.
+- [ ] **Tavily search, free tier test** (1,000 searches a month). Before use: Ilia creates the account and puts `TAVILY_API_KEY` in `.env`; read Tavily's terms on storing results and on AI use and note them in `docs/data_sources.md`. Budget: at most 30 searches a day, at most 10 per thread. Measure (written before the test): share of threads where a search added a sourced fact our own sources did not have and that changed a layer result or the trade view. Proposal for the bar: a paid plan is worth asking Ilia about if that happens in at least 1 of 4 threads over a month.
+- [ ] **Event Registry** ($90 a month): only if the options above fall short. First rerun the mover test on its free tokens. Ask Ilia before paying.
+- [ ] **Awareness count.** Per company and day: number of headlines and of distinct outlets, by source and language. Stored from the first day, so history builds up.
 
 ## 1. Seven day source test
 
@@ -125,7 +151,7 @@ Digests:
 
 Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
 
-- [ ] **Watch entries are data, not text.** Table `watch_next` (append only, with a separate status log): thread id, company (ticker and LEI), what to watch (a filing type such as results or buyback, a keyword such as "EPPO", a price move, or just a date), due date, created time.
+- [ ] **Watch entries are data, not text.** Table `watch_next` (append only, with a separate status log): thread id, company (ticker and LEI), what to watch (a filing type such as results or buyback, a keyword such as "EPPO", a price move, or just a date), due date, created time. Add the columns the watch tree needs from the start, even if unused: parent entry, depth, check interval, last check time, state, worth score, id of the sourced fact it is anchored to (see `docs/design_watch_tree_and_scheduler.md`).
 - [ ] **Match on every intake run.** Each new item (filing, AFM notice, news title) is checked against open watch entries by company and filing type or keyword. A match sends a Telegram message "Something you were watching happened", with the item, its link and the thread, and adds the item to the thread.
 - [ ] **Dates.** Every morning at 08:00: entries and threads whose date has come send a reminder. If nothing happened, the message says so and offers `/extend <id> <date>` or `/close <id>`.
 - [ ] **Telegram commands:** `/threads` lists open threads with their next date; `/watch <ticker> <keyword or filing type> <date>` adds an entry by hand.
@@ -133,7 +159,7 @@ Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
 
 ## 5. Test on past data (backtest)
 
-Live logging alone is too slow to prove anything: at 14 to 56 pattern A ideas a year (Fable estimate, depends on the unknown share of real purchases), 200 independent items take 3.6 to 14 years. So the patterns are tested on history first, and the live log confirms.
+Live logging alone is too slow to prove anything: the MAR 19 register gave 9 insider buying cases in 2025 and 21 in 2026, counting a company once a month (measured 1 December 2026, see step 1a; the Wft register and foreign exchange purchases would add to this). At that rate 200 independent items take many years. So the patterns are tested on history first, and the live log confirms.
 
 - [ ] Data: AFM notices 2005 to 2026 with detail pages (from step 1a), the second dealings source if found, FinancialReports history for buyback and share issue filings (check the credit cost first), EODHD daily prices for all Amsterdam stocks including delisted ones (check that the plan has them; survivorship matters), the AEX.
 - [ ] Entry time: the AFM export has no publication time. Use the transaction date plus 3 business days (the legal reporting window) as the earliest possible first seen. App's choice, conservative, stated in the report.
@@ -143,6 +169,7 @@ Live logging alone is too slow to prove anything: at 14 to 56 pattern A ideas a 
 
 ## Later
 
+- [ ] **Watch tree and scheduler.** Design proposal in `docs/design_watch_tree_and_scheduler.md` (waits for Ilia's answers to its four choices). Built in slices: columns in step 4b, the job queue with the first model job, the judge and tree growth with engine version zero.
 - [ ] **Fund benchmark.** Collect `IWDA.AS` daily (adjusted close) with the other prices. Add it as a third comparison line in the watch item checks and in the yearly result.
 - [ ] **Trade notebook, first version.** A Telegram command `/trade` to log Ilia's own trades: date, company, side, size, price, costs, the watch item or thread it relates to (if any), and a required field for his reasoning, written before the result is known. Append only. Monthly report: his trades against the app's watch items and against the fund. Broker connection comes later (see `docs/roadmap.md`).
 - [ ] Light layer model test: about 200 hand labelled Dutch items, measure error rate and speed of one or two local models.

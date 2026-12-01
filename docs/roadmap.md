@@ -100,7 +100,8 @@ A phase starts only when the previous one has shown its point. The go or no go f
 | 3. Morning and evening digests | Light layer and the Recommended tab | Rules: filters, movers, news or no news, playbook lines | The light layer. The rules become the baseline the AI version must beat |
 | 4. Watch items | Log and pattern library | Append only table, fixed pattern table | The log and the pattern library. The tally per pattern is the first track record |
 | 4. `/why` | Full thinking | One local model call on a window of facts | A Quick depth thinking run |
-| 4b. Thread watcher | Threads (level 2) | `watch_next` table matched against every intake run, daily date reminders | The thread engine: watch lists and review dates of all threads |
+| 4b. Thread watcher | Threads (level 2) | `watch_next` table matched against every intake run, daily date reminders | The watch tree and its judge, run by a scheduler with priorities (`docs/design_watch_tree_and_scheduler.md`) |
+| 1b. Wider news sources | Intake | RSS reader, GDELT test, capped Google News reader, Tavily test | News intake and the Awareness layer's counts |
 | Later. `/trade` | Trade notebook | Append only table of Ilia's trades with reasoning | The notebook and the data the learning phase needs |
 
 ## Rules every slice follows

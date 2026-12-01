@@ -35,6 +35,7 @@ Read this first in every session. Then read, in this order:
 | `docs/data_sources_checks.md` | What actually worked when tested from the Spark (18 and 19 November 2026) |
 | `docs/status.md` | Current state. Update it at the end of every session |
 | `docs/backlog.md` | Next build steps, in order, with specs |
+| `docs/design_watch_tree_and_scheduler.md` | Proposal: how watch items branch into a tree, the judge that stops it, and the priority order of all thinking work |
 | `research/v1/` | Frozen research library (method cards, chapters, paper list). Read only |
 | `research_pipeline/` | Code of the paper research pipeline. `llm.py` (local model client, Ollama) and `notify.py` (Telegram sender) can be reused |
 | `scripts/` | Helper scripts for the app and its tests |

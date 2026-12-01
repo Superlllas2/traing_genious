@@ -58,7 +58,14 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 
 * **Telegram messages for a casual reader.** Everyday words, terms explained, bottom line first, Telegram HTML with fixed label icons (📌 fact, 📚 research, 💭 reasoning; ✅ was dropped because it reads as approval) and a short glossary. Rules in `CLAUDE.md`, "Telegram message style". Replaces the earlier "plain text, no emojis" style. (1 December 2026, Ilia's request)
 
+* **Wider news sources.** RSS feeds of news sites: yes, headlines and summaries only. Google News search feeds: yes, at human scale with a daily cap; Ilia accepts the terms risk (Google's robots file disallows the feeds and its old terms forbid robots). The reader stays honest about what it is and stops when blocked; it is not disguised as a browser. GDELT bulk files: one week test. Tavily: test the free 1,000 searches a month, a paid plan only if it proves useful. Event Registry: only if proven useful. Details and caps in `docs/backlog.md` step 1b. (1 December 2026, Ilia)
+* **Watch next becomes a watch tree with a scheduler.** Watch items are checked as a routine, can branch into sub topics and related news, and a judging mechanism stops the branching. Deep research only for worthy items; each thread ends in act or forget. All thinking work gets a priority order so watch items never crowd out the primary goals. (1 December 2026, Ilia's direction. The detailed design in `docs/design_watch_tree_and_scheduler.md` is Claude's proposal and waits for Ilia.)
+
 ## Open
+
+* Watch tree and scheduler: the four choices at the end of `docs/design_watch_tree_and_scheduler.md` (depth cap, number of threads with deep research, whether the judge asks Ilia, deep research at night).
+* Wikipedia page views as an attention gauge for large caps (free): not answered yet.
+* The bars for "proven useful" in backlog step 1b (GDELT 1 of 10 mover cases, Tavily 1 of 4 threads) are Claude's proposals.
 
 
 * Which model runs the light layer, and its measured error rate on a labelled test set.
