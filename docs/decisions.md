@@ -21,6 +21,8 @@ Last updated: 12 November 2026
 * **Watch patterns.** Watch items use only the pattern table in `docs/backlog.md` step 4: A with a 6 month window, the no news drop from card P88 with a 1 month window, D only with a known report date, F skipped, AEX as benchmark. (1 December 2026)
 * **Nothing built yet.** The Telegram, digest and watch prompts of 1 December were specs, not running code. They live in `docs/backlog.md` and are built on the Spark in order. (1 December 2026)
 
+* **Keys in the project root.** `.env` lives in the repository folder, git ignored, mode 600. (1 December 2026)
+
 ## Open
 
 * Data sources: proposed in [data_sources.md](data_sources.md). Waiting for the open checks run from the Spark.

@@ -21,7 +21,7 @@ Goal: know what each source delivers for Dutch companies before the intake is bu
 
 ## 2. Telegram monitoring
 
-- [ ] Find the chat id (see `docs/status.md`), add `TELEGRAM_CHAT_ID` to `~/.env`.
+- [ ] Find the chat id (see `docs/status.md`), add `TELEGRAM_CHAT_ID` to `.env`.
 - [ ] Sender: reuse `research_pipeline/notify.py` or write `scripts/telegram_notify.py`. Send only to `TELEGRAM_CHAT_ID`.
 - [ ] **Alerts, immediately:** a source failing with 429 or 5xx twice in a row, a crashed run, FinancialReports credits above 400, a source with zero items for 6 hours during the day.
 - [ ] **On start:** company count and which sources answered.

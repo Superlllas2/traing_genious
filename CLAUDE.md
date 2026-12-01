@@ -52,7 +52,7 @@ Known quirks:
 
 ## Hard rules
 
-* **Keys** live in `~/.env` or `./.env` only. Never print, log, commit or paste them. Load from the environment.
+* **Keys** live in `.env` in the project root, with file mode 600. It is git ignored. Never print, log, commit or paste them. Load from the environment.
 * **Personal use only.** The source terms allow Ilia's own use. Nothing from them goes to anyone else (no public channel, no second user, no product) without a licence check per source. Store raw content in `data/` only, never in git.
 * **Two timestamps** for every item: the source's published time and our first seen time. Results always use first seen.
 * **The log is append only.** Watch items, alerts and thinking runs are never edited after the fact.
