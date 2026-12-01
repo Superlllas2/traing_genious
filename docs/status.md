@@ -31,7 +31,6 @@ Last updated: 1 December 2026.
 
 ## Open problems
 
-* Two proposals in `docs/decisions.md` wait for Ilia: use the extra AFM registers, and accept the 3 hour AFM delay (no paid fast feed).
 * Before the step 1 collector: use the AFM `publicationdate` as the issuer's publication time, add readers for the Wft and inside information registers, measure FinancialReports against the AFM register, and define an entry time rule for Wft notices (they carry an obligation date, not a publication time).
 
 * EODHD news for `ASML.AS` returned an unrelated article (Seagate). Relevance must be measured in the source test.
