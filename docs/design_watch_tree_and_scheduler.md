@@ -29,7 +29,7 @@ Mostly fixed rules, so it is cheap and can be tested later. In order:
 
 1. **Can it change the decision?** If no outcome of the node would move the thread to act or to forget, the node is not created, or is closed.
 2. **Is anything new arriving?** After several checks with no new fact, the check interval doubles. After more, the node sleeps: it costs nothing and wakes only on a free match.
-3. **Depth cap.** Each extra link makes the chain weaker (product concept, honesty rule 3: five links at 80% each hold about one time in three). Proposed cap: 3 levels below the root.
+3. **Depth cap.** Each extra link makes the chain weaker (product concept, honesty rule 3: five links at 80% each hold about one time in three). Cap: 20 levels below the root (Ilia, 1 December 2026: a very high ceiling). It is a last safety stop; rules 1, 2, 4 and 5 will normally stop a branch much earlier, and the report shows the number of links and the weakest one.
 4. **Budget per thread.** A maximum number of open nodes and of deep runs per week, larger for threads with a higher worth score.
 5. **End date.** Every thread ends at the latest when its pattern window ends. No thread lives forever.
 6. **Unsure?** The judge asks Ilia in Telegram ("Keep watching this? yes or no"). A human answer is cheaper than a week of model time.
@@ -73,7 +73,7 @@ One queue of small jobs. One heavy model job runs at a time. A job is small (one
 
 ## Choices for Ilia
 
-1. Depth cap of 3 levels: fine, or different?
+1. Depth cap: set to 20 by Ilia (to confirm that the 20 meant depth).
 2. Deep research for the top 10 threads only: fine, or different?
 3. Should the judge ask you in Telegram when it is unsure?
 4. Deep research mostly at night, so the day stays free for your own requests?
