@@ -46,7 +46,7 @@ Read this first in every session. Then read, in this order:
 | --- | --- | --- | --- |
 | EODHD, EOD Historical Data plan | Daily prices (exchange code `AS`, index AEX) and its news API | `EODHD_API_KEY` | 100,000 calls a day; a news request costs 5 calls |
 | FinancialReports (FinancialFilings) API | Filings for Dutch companies, with release time | `FR_API_KEY` | 500 free credits a month, then 1 cent per credit. Stop at 400 unless Ilia agrees to pay |
-| AFM register of managers' transactions | Dutch director dealings, official | none | Export holds the whole register; price and volume only on each notice's detail page |
+| AFM register of managers' transactions | Dutch director dealings, official | none | Export holds only about 131 issuers and misses most large caps (ASML, Philips, Adyen and others); a second source is being searched. Price, volume and type only on each notice's detail page |
 | Marketaux, free plan | Second news source, for comparison | `MARKETAUX_API_KEY` | 100 requests a day |
 | Telegram bot | Messages to Ilia only | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Answer only `TELEGRAM_CHAT_ID` |
 

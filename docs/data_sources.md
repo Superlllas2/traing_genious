@@ -10,7 +10,7 @@ Updated 1 December 2026. Market: Netherlands only (see `docs/decisions.md`). Tes
 | General news | EODHD news API | Included in the plan above (5 calls a request) | Works, but can return unrelated articles; relevance is measured in the source test |
 | Second news source | Marketaux, free plan | Free, 100 requests a day | Key set, for comparison. Basic plan ($29 a month) only if EODHD news misses Dutch companies |
 | Filings with release time | FinancialReports (FinancialFilings) API | 500 free credits a month, then 1 cent a credit; stop at 400 unless Ilia agrees to pay | Key set. `countries=NL` includes companies listed elsewhere and routine forms; filter to the Amsterdam list |
-| Director dealings | AFM register of managers' transactions, XML export | Free | Works. Price and volume only on each notice's detail page |
+| Director dealings | AFM register of managers' transactions, XML export | Free | Works, but holds only about 131 issuers since 2005 and misses most large caps (checked 1 December 2026). A second source is being searched (backlog step 1a). Price and volume only on each notice's detail page |
 | Company size | Index membership (AEX, AMX, AScX) | Free | Planned in the source test company list |
 | Alerts to Ilia | Telegram bot | Free | Bot created, chat id still missing |
 

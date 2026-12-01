@@ -11,6 +11,15 @@ From `docs/product_concept.md`, "First version and build order".
 - [x] Take three real Dutch news events from this week. Write by hand the thread and the Quick thinking report for each (Facts, Pattern, Price and volume).
 - [x] Note for each part: easy to automate, hard, or needs data we do not have. Save the notes in `data/hand_test.md` (titles and article text stay out of git). Put only the conclusions in `docs/status.md`.
 
+## 1a. Director dealings coverage and history (before the collector)
+
+Added 1 December 2026 after the Fable review of the hand test.
+
+- [ ] **Find the missing dealings.** The AFM export (`mar19` register) holds 9,643 notices from only 131 issuers since 2005. ASML, Philips, Ahold, KPN, Randstad, Wolters Kluwer, Prosus and BE Semiconductor have none; Adyen has one. FinancialReports had six Adyen dealings on 30 November titled "Directors' dealing (Wft 5:48)", none of them in the export. Find where these are published (a second AFM register or another export) and add it as a source. Cause not verified yet.
+- [ ] **Coverage table.** For every company on the Amsterdam list: dealings in the AFM export, in the second source if found, and FinancialReports DIRS items over the same months. Save the table in `data/`, the counts in the source test report.
+- [ ] **AFM terms check.** Read the AFM site terms for automated reading of the register and detail pages. Write the result into `docs/data_sources.md`. Ask Ilia before the backfill if the terms are unclear.
+- [ ] **Backfill detail pages,** if the terms allow: first all 2025 and 2026 notices (about 2,850 pages, at 1 page every 3 seconds about 2.4 hours), later 2017 to 2026 (about 9,000 pages, about 7.5 hours). Run at night. Read every transaction row. This replaces the 20 a day cap for the backfill only. Result: the real share of open market purchases above EUR 10,000, which decides how many pattern A ideas to expect.
+
 ## 1. Seven day source test
 
 Goal: know what each source delivers for Dutch companies before the intake is built on it. Collect, measure, report. No AI analysis yet.
@@ -43,9 +52,10 @@ Every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night, unl
 
 ### Daily report
 
+- [ ] **Idea flow.** Each week, count matches per pattern in step 4 (also patterns not yet sent as ideas). The hand test showed that idea flow, not data, is the main risk.
 - [ ] **Did any source see it first?** For every Amsterdam stock that moved more than 5% against the AEX in a day (the app's threshold, not from a paper), check whether any source had an item on that company in the 24 hours before the close. In the hand test, Envipco fell 26% in four days before any item about the Greek investigation reached our sources; the cause is not verified (placement selling is another possible reason).
 
-- [ ] Numbers go to `docs/source_test_report.md` (committed): new items and companies covered, delay (median and 90th percentile of first seen minus published, shown next to the poll interval, since a measured delay can never be shorter than the poll gap), EODHD news relevance share, FinancialReports counts by filing type and share of routine or foreign forms, AFM new dealings by transaction type and days from transaction to first seen, time the price bar appeared, overlap between sources, share of Dutch language items, Marketaux returned against total found, credits and calls used, errors. Backfill items are left out of all delay numbers.
+- [ ] Numbers go to `docs/source_test_report.md` (committed): new items and companies covered, delay (median and 90th percentile of first seen minus published, shown next to the poll interval, since a measured delay can never be shorter than the poll gap), EODHD news relevance share, FinancialReports counts by filing type and share of routine or foreign forms, AFM new dealings by transaction type and days from transaction to first seen, time the price bar appeared, overlap between sources, share of Dutch language items, Marketaux returned against total found, credits and calls used, errors. Backfill items, and items whose release time is 00:00 (date only, for example the Adyen dealings), are left out of all delay numbers.
 - [ ] Example titles (at most 5 per source per day) go to `data/source_test_examples.md` only, never into git.
 
 ### After 7 days
@@ -84,7 +94,9 @@ Digests:
   | Pattern | Trigger | Direction against the AEX | Window | Source |
   | --- | --- | --- | --- | --- |
   | A. Insider buying | Open market purchase by a CEO, CFO or director: AFM detail page shows "Soort transactie" Koop, a price above 0, a trading venue, a value of at least EUR 10,000 (the app's choice, not from a paper), and a price within 5% of that day's range. Exclude same day groups of same size trades by several managers (likely an employee share plan) and any lending, pledge or transfer | Beats | 6 months | Playbook signal A (P634, P6936, P5477). The opportunistic versus routine split needs 3 years of each insider's trades from the AFM register; until then label the item "not yet split" |
-  | No news monthly drop | Checked once a month, after the last trading day: the Amsterdam stocks with the largest fall over the calendar month, with no news or filing found in our sources during that month. How many to take is the app's choice (start with the bottom 5); the card gives no threshold | Beats | 1 month, starting at the close of the week after the month ends (the paper skips the first week) | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month, adjusted for size and book to market, not against an index). Not in the playbook; label it "research card, not a playbook signal" |
+  | G. Buyback completion | Filing says a share buyback programme is completed (text check on FinancialReports buyback notices, which are already the most common Amsterdam filing) | Beats | 12 months, from the month after completion | Research card P488 (US 1979 to 2010, full text, before costs): 0.67% a month abnormal return in the 12 months after completion, against 0.21% a month after the authorization. Not a playbook core signal; it is a playbook candidate. Untested in NL |
+  | H. New share issue (warning) | Company issues new shares for cash (placement or rights issue; FinancialReports CAP and SHA filings) | Trails | 12 months (the app's choice; P483 reports 1 month to 3 years, P5777 5 years) | Research cards P483 (US 1970 to 2003, full text, before costs) and P5777 (US 1970 to 1990, full text: SEO firms averaged 7% a year raw over 5 years, median 5 year return minus 8%). Shown as a warning on the company, never alone as a sell idea. Untested in NL |
+  | No news monthly drop (log only) | Checked once a month, after the last trading day: the Amsterdam stocks with the largest fall over the calendar month, with no news or filing found in our sources during that month. How many to take is the app's choice (start with the bottom 5); the card gives no threshold | Beats | 1 month, starting at the close of the week after the month ends (the paper skips the first week) | Research library card P88 (US 1980 to 2000: no news losers gained 0.56% the next month, adjusted for size and book to market, not against an index). Not in the playbook; label it "research card, not a playbook signal". **Logged for the tally only, never sent as an idea:** 0.56% is far below the round trip cost of small stocks (about 3.81%, P5990) |
   | B. Estimate backed upgrade | Upgrade plus raised estimates | Beats | 1 month | Playbook signal B (P354). Needs analyst data we do not have; skip for now |
   | C. Big wording change in an annual report | Large text change against last year's report | Trails | 6 months | Playbook signal C (P6261). Needs report text comparison; later |
   | D. Late earnings date | Report date later than usual | Trails | Until the report | Playbook signal D (P5951). Needs an earnings calendar source we do not have; skip until we find one |
@@ -102,6 +114,16 @@ Digests:
 - [ ] **Tally honesty line** (playbook guardrail "Track record"): show how many checked items each pattern has and how far it is from meaning anything. Model's own calculation, not from the playbook: telling a 60% hit rate from 50% needs about 200 independent items, and 55% from 50% about 800. Items of the same company with overlapping windows are not independent.
 - [ ] `/why <id>`: local model (settings from `research_pipeline`) explains the result from the window's filings, news titles and price path. Pass all numbers in; the prompt forbids new numbers. Starts with "Model's reasoning, not verified:". Under 120 words. Logged.
 - [ ] Keep the watcher running until every open item is checked.
+
+## 5. Test on past data (backtest)
+
+Live logging alone is too slow to prove anything: at 14 to 56 pattern A ideas a year (Fable estimate, depends on the unknown share of real purchases), 200 independent items take 3.6 to 14 years. So the patterns are tested on history first, and the live log confirms.
+
+- [ ] Data: AFM notices 2005 to 2026 with detail pages (from step 1a), the second dealings source if found, FinancialReports history for buyback and share issue filings (check the credit cost first), EODHD daily prices for all Amsterdam stocks including delisted ones (check that the plan has them; survivorship matters), the AEX.
+- [ ] Entry time: the AFM export has no publication time. Use the transaction date plus 3 business days (the legal reporting window) as the earliest possible first seen. App's choice, conservative, stated in the report.
+- [ ] Rules exactly as in the step 4 table, fixed before looking at results. Write them into the report first.
+- [ ] Results per pattern and per size group: hit rate, average and median return against the AEX and against the equal weighted Amsterdam average, after estimated costs, by year. Count of independent items.
+- [ ] One report in `docs/backtest_report.md` (numbers only). Label it "history, not a promise".
 
 ## Later
 

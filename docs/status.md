@@ -18,6 +18,7 @@ Last updated: 1 December 2026.
   * FinancialReports `release_datetime` is 30 to 80 minutes after the time printed on the document (once 8 hours). Delay measured against it is too small; step 1 now checks the document's own time.
   * Only one of three events touched a researched pattern, and weakly. Most items belong in All news.
   * Some filings are in Dutch, and one company trades mainly in Oslo.
+* Fable review of the hand test (1 December 2026). Main finding, checked: the AFM export misses most large caps (131 issuers since 2005; ASML, Philips, Ahold, KPN have none). Rough idea flow for pattern A: 14 to 56 a year, depending on the unknown share of real purchases. Changes: new backlog step 1a (dealings coverage, AFM terms, detail page backfill), patterns G (buyback completion) and H (share issue warning), no news drop made log only, new step 5 (test on past data), weekly idea flow count.
 
 ## In progress
 
@@ -36,4 +37,4 @@ Last updated: 1 December 2026.
 
 ## Next
 
-`docs/backlog.md` step 1 (source test), after the Fable review of the hand test.
+`docs/backlog.md` step 1a (director dealings coverage), then step 1 (source test).

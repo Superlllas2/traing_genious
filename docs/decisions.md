@@ -42,9 +42,14 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **Pattern A filters (app's choices, not from a paper).** An insider buy counts only when the AFM detail page shows Koop, a price above 0, a trading venue, a value of at least EUR 10,000, and a price within 5% of that day's range. Same day groups of same size trades by several managers (likely a share plan) and any lending, pledge or transfer are excluded. Reason: the hand test found false buys at Envipco (lending) and a.s.r. (likely share plan). (1 December 2026)
 * **Mover coverage check.** The source test checks, for every stock that moves more than 5% against the AEX in a day (the app's threshold), whether any source had an item on it in the 24 hours before. (1 December 2026)
 
+* **Patterns G and H added.** Buyback completion (entry, 12 months, P488) and new share issue (warning only, 12 months, P483 and P5777) join the pattern table. Both use filings we already collect. All evidence is US data, before costs, untested in NL. (1 December 2026, after the Fable review of the hand test)
+* **No news monthly drop is log only.** Its 0.56% a month (P88) is far below small stock trading costs (about 3.81%, P5990), so it is counted in the tally but never sent as an idea. (1 December 2026)
+* **Proof comes from history first.** A test on past data (backlog step 5) checks each pattern on Amsterdam stocks before live ideas count for much; the live log confirms. Reason: 200 independent live items would take years. (1 December 2026)
+* **Director dealings coverage is checked before the collector.** The AFM export misses most large caps; backlog step 1a finds the second source, checks the AFM terms and backfills detail pages. (1 December 2026)
+
 ## Open
 
 
-* Success measure timing. Pattern A needs 6 months and pattern E 12 months, but the success measure judges after three months. Decide whether to judge the feed (Recommended against All news) at three months and the watch patterns separately, later.
+* Success measure timing. Pattern A needs 6 months, G and H 12 months, but the success measure judges after three months. Proposal: judge the feed (Recommended against All news) at three months; judge the patterns on the backtest (step 5) plus the live log at 12 months. Waiting for Ilia.
 * Which model runs the light layer, and its measured error rate on a labelled test set.
 * Research round 3 themes and order (Europe evidence first).
