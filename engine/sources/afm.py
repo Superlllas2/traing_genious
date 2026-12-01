@@ -108,7 +108,7 @@ def parse_rows(page):
 
 def fetch_details(ctx, limit):
     todo = [r["source_id"] for r in ctx.con.execute(
-        """SELECT i.source_id FROM items i WHERE i.source='afm_mar19'
+        """SELECT i.source_id FROM items i WHERE i.source='afm_mar19' AND i.backfill=0
            AND NOT EXISTS (SELECT 1 FROM mar19_rows r WHERE r.meldingid=i.source_id)
            AND COALESCE(json_extract(i.raw_json,'$._detail_tries'),0) < 3
            ORDER BY i.first_seen DESC, i.source_id DESC LIMIT ?""", (limit,))]

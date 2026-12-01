@@ -25,12 +25,15 @@ Last updated: 1 December 2026.
 * Envipco timing check: local press explained the fall on the afternoon of 26 November but gave no early warning. Details in `docs/data_sources.md`.
 * Step 1 collector built and running (1 December 2026, `engine/`): first run stored 82,448 inside information announcements, 6,174 Wft notices, 9,643 MAR 19 notices (moved from the download), 531 price lines, 113 news articles and 500 filings. Tests passed: repeat run adds nothing and keeps first seen times, killed run recovers, failure alerts fire once with one recovery message, no key in log or database.
 * Step 1b readers built (2 December 2026): NOS feeds, capped Google News, GDELT one week test, Tavily helper. Wikipedia switched off (Wikimedia wants contact details). Most other news sites are off after the terms check. Company matching now uses a hand made short name list. Price history since 2005 downloaded.
+* Steps 3, 4, 4b and a first step 5 built (2 December 2026): digests, watch items with window checks, the thread watcher with Telegram commands, and the test on past data (`docs/backtest_report.md`).
 
 ## In progress
 
 * Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Test message sent and delivered on 1 December 2026 (private chat).
 
 ## Running on the Spark
+
+* **One off download** of MAR 19 detail pages for 2005 to 2024 (`scripts/afm_backfill.py`, detached, started 1 December 23:10, about 5.7 hours). When it ends: `python3 -m engine.backtest`.
 
 * **Collector** (`python3 -m engine.collect`), cron every 15 minutes since 1 December 2026, 23:15. Sources: AFM inside information, MAR 19 and Wft registers, EODHD prices and news, Marketaux, FinancialReports. Database `data/tg.db`, log `data/source_test.log`, cron output `data/cron.out`.
 * **Digests**: sent by the collector on weekdays, morning after 08:30 and evening after 18:15 (`engine/digest.py`). First morning digest: Wednesday 2 December.

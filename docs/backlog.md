@@ -172,6 +172,8 @@ Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
 
 ## 5. Test on past data (backtest)
 
+- [x] **First version built 2 December 2026** (`python3 -m engine.backtest`, report in `docs/backtest_report.md`). Patterns A, G and H with the live rules. G and H use the AFM inside information register back to 2005 (publication time known). A uses MAR 19 notices with detail pages: only 2025 and 2026 so far; detail pages for 2005 to 2024 (6,798 pages) are downloading in the background since 1 December 23:10 (about 5.7 hours, `scripts/afm_backfill.py`, Telegram message when done); rerun the test afterwards. Limits: survivorship (only companies on today's list), overlapping windows, AEX without dividends.
+
 Live logging alone is too slow to prove anything: the MAR 19 register gave 12 insider buying cases in 2025 and 22 in 2026, counting a company once a month (measured 1 December 2026, see step 1a; the Wft register and foreign exchange purchases would add to this). At that rate 200 independent items take many years. So the patterns are tested on history first, and the live log confirms.
 
 - [ ] Data: AFM notices 2005 to 2026 with detail pages (from step 1a), the second dealings source if found, FinancialReports history for buyback and share issue filings (check the credit cost first), EODHD daily prices for all Amsterdam stocks including delisted ones (check that the plan has them; survivorship matters), the AEX.
