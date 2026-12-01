@@ -89,6 +89,8 @@ Digests:
   | F. Bad news at a linked company | | | | Skip: the playbook gives no single window |
 
 - [ ] **Benchmark.** The AEX, using its price index; say so in every follow up. The papers used a market or size and book to market adjusted benchmark, and the AEX is large cap while the signals are stronger in small stocks. Also log the return against the equal weighted average of all Amsterdam stocks in the company list, as a second comparison. Over 6 to 12 months dividends matter; note that both sides are price returns.
+- [ ] **Net of costs.** For every watch item also log an estimated round trip cost (broker fee plus half the bid ask spread on each side, from the size label until real spreads are measured) and show the result after costs next to the result before costs.
+- [ ] **Size focus.** Mark items for AMX and AScX companies; the tally is shown per size group so the small and mid cap case can be judged on its own.
 - [ ] **No look ahead.** The start price is the first close after the item's first seen time, never an earlier close. Log both the start price and the AEX level at that close.
 - [ ] Every pattern line shows the paper and its data years, and that the evidence is from US data and untested on Dutch stocks.
 - [ ] Append only table: id, created time, company, ticker, size label, pattern, paper, expected direction against the AEX, start close date, window end, price and AEX level at the start close. Log every match, also the ones not shown.
@@ -100,6 +102,8 @@ Digests:
 
 ## Later
 
+- [ ] **Fund benchmark.** Find a daily price (NAV) source for the 1895 Wereld Aandelen Enhanced Index Fonds (the bar to beat, see `docs/decisions.md`). Add it as a third comparison line in the watch item checks and in the yearly result.
+- [ ] **Trade notebook, first version.** A Telegram command `/trade` to log Ilia's own trades: date, company, side, size, price, costs, the watch item or thread it relates to (if any), and a required field for his reasoning, written before the result is known. Append only. Monthly report: his trades against the app's watch items and against the fund. Broker connection comes later (see `docs/roadmap.md`).
 - [ ] Light layer model test: about 200 hand labelled Dutch items, measure error rate and speed of one or two local models.
 - [ ] Technical spec of the engine: database tables, API, light layer prompt, log format.
 - [ ] Engine version zero: intake, light layer, threads, Quick thinking (Facts, Pattern, Price and volume), log.

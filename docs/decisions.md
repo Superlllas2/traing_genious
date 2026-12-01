@@ -32,7 +32,14 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **Second benchmark.** Watch items are compared with the AEX and, as a second line, with the equal weighted average of all Amsterdam stocks in the company list. The start price is the first close after first seen. (1 December 2026, after the plan review)
 * **Patterns D and E wait for data.** Neither has a data source yet (earnings calendar; ratings and auditor opinions). Both are skipped until one is found. (1 December 2026)
 
+* **The bar to beat.** The 1895 Wereld Aandelen Enhanced Index Fonds (Class D Inc), after its fees. Ilia's results count after trading costs and taxes, over the same period. One year is not enough to judge; compare over the same windows the log covers. Ilia reported a return of about 12% this year; not checked by the app yet. (1 December 2026)
+* **Few, slow, well reasoned ideas.** The app aims at a small number of ideas with months long windows, each with its evidence, expected direction, window, what would prove it wrong, and costs. Measured net of costs. Small and mid caps (AMX, AScX) are tracked as their own group. (1 December 2026)
+* **Trade notebook.** Ilia's own trades are logged with his reasoning, append only, first through a `/trade` Telegram command, later in the app with a broker import. (1 December 2026)
+* **Learning is a far future goal.** Lessons that adapt to a trader's reasoning and mistakes, built on the research library. Only after the notebook has data, and only after the legal check if others use it. (1 December 2026)
+
 ## Open
+
+* Wording rule. `CLAUDE.md` says the app never says buy or sell. Ilia wants the app to suggest trades. To decide: keep idea cards without buy or sell wording, or allow trade wording for Ilia's private use only.
 
 * Success measure timing. Pattern A needs 6 months and pattern E 12 months, but the success measure judges after three months. Decide whether to judge the feed (Recommended against All news) at three months and the watch patterns separately, later.
 * Which model runs the light layer, and its measured error rate on a labelled test set.

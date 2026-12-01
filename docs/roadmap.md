@@ -15,6 +15,10 @@ A personal research assistant that does what a professional trader's head does, 
 5. **What could happen, and what would prove it wrong?** States an expectation with a window and an exit condition.
 6. **What to watch next?** Keeps a thread open and adds new events to it.
 7. **Did it work?** Logs every idea with time and price and checks it later, so the system learns which reasoning holds.
+8. **What did I do, and why?** A trade notebook holds Ilia's own trades with his written reasoning, so his decisions are measured too, not only the app's ideas.
+9. **What should I learn?** In the far future, the app compares a trader's reasoning with what happened and suggests lessons from the research library that fit his mistakes and strengths.
+
+**The bar to beat:** the 1895 Wereld Aandelen Enhanced Index Fonds after its fees, measured against Ilia's results after trading costs and taxes over the same period. The app aims at few, slow, well reasoned ideas: each with its evidence, a window, what would prove it wrong, and the costs.
 
 Ilia reads, judges and decides. The app never trades and never says buy or sell. Full description: `docs/product_concept.md`. Evidence: `docs/playbook_v1.md`.
 
@@ -80,6 +84,8 @@ Core parts:
 | 4. Full thinking | Deeper layers improve decisions | Company map, Mechanism, Awareness, Conflict check, Standard and Deep depth | Later |
 | 5. More markets | The approach travels | Germany, France, UK; research round 3 on European evidence | Later |
 | 6. App and sharing | Others find it useful | Web or mobile app; licences and a legal check before anyone else sees source data | Only after a track record |
+| 7. Trade notebook | Ilia's own decisions add value over the app's ideas, or not | `/trade` logging in Telegram first (from phase 2), later a notebook screen and an import from the broker (statement file or API, depending on the broker) | Starts small in phase 2, grows with the app |
+| 8. Learning | The app can teach | Lessons built from the playbook and research cards; the model reviews each logged trade's reasoning against the outcome, finds recurring mistakes and strengths, suggests topics, and can tune the feed to the trader's style | Far future; needs a year of notebook data and the legal check of phase 6 if others use it |
 
 A phase starts only when the previous one has shown its point. The go or no go for phase 3 is Ilia's judgement of the digests plus the watch tally.
 
@@ -94,6 +100,7 @@ A phase starts only when the previous one has shown its point. The go or no go f
 | 3. Morning and evening digests | Light layer and the Recommended tab | Rules: filters, movers, news or no news, playbook lines | The light layer. The rules become the baseline the AI version must beat |
 | 4. Watch items | Log and pattern library | Append only table, fixed pattern table | The log and the pattern library. The tally per pattern is the first track record |
 | 4. `/why` | Full thinking | One local model call on a window of facts | A Quick depth thinking run |
+| Later. `/trade` | Trade notebook | Append only table of Ilia's trades with reasoning | The notebook and the data the learning phase needs |
 
 ## Rules every slice follows
 
