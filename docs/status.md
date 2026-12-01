@@ -14,7 +14,7 @@ Last updated: 1 December 2026.
 
 ## In progress
 
-* Telegram bot: created; chat id not found yet (getUpdates returned nothing on 1 December). Check the raw getUpdates answer, then add `TELEGRAM_CHAT_ID` to `.env`.
+* Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Confirm with a test message before building step 2.
 
 ## Running on the Spark
 
