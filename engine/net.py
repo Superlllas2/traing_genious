@@ -16,6 +16,10 @@ class FetchError(Exception):
         self.status = status
 
 
+class Blocked(FetchError):
+    """The source refused us (403, 429 or a challenge page). The reader stops and Ilia is told at once."""
+
+
 def scrub(text):
     text = re.sub(r"(api_token|token|key|apikey|api_key)=[^&\s\"']+", r"\1=***", str(text), flags=re.I)
     text = re.sub(r"/bot[0-9]+:[A-Za-z0-9_-]+", "/bot***", text)

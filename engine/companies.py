@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import urllib.parse
+from pathlib import Path
 
 from .config import COMPANY_SNAPSHOTS, iso, load_env, now_utc, AMS
 from .net import fetch
@@ -26,6 +27,12 @@ def norm(name):
     s = re.sub(r"[^a-z0-9 ]", " ", s)
     words = [w for w in s.split() if w not in LEGAL]
     return " ".join(words)
+
+
+def light(text):
+    """Lower case and punctuation removed, but legal words kept (so "Shell plc" stays two words)."""
+    s = (text or "").lower().replace("&", " and ").replace("a.s.r.", "asr")
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", s).split())
 
 
 def refresh(con):
@@ -114,6 +121,48 @@ def rematch(con):
             n += con.execute("UPDATE items SET company_isin=? WHERE company_isin IS NULL AND issuer_raw=? AND source LIKE 'afm_%'",
                              (isin, name)).rowcount
     return n
+
+
+NAMES_FILE = Path(__file__).resolve().parent / "company_names.csv"
+_mention_index = None
+
+
+def mention_index(con):
+    """Hand made short names per company (engine/company_names.csv) plus hand checked aliases.
+    Returns {"phrases": [(isin, normalised phrase, variant)], "upper": [(isin, token)]}.
+    Words that are also ordinary words (Shell, Magnum, ING, OCI) only count in their full form or,
+    for the uppercase_only column, when written in capitals."""
+    global _mention_index
+    if _mention_index is None:
+        tick = {r["ticker"]: r["isin"] for r in con.execute("SELECT ticker, isin FROM companies")}
+        phrases, upper = [], []
+        with NAMES_FILE.open() as f:
+            for r in csv.DictReader(f):
+                isin = tick.get(r["ticker"])
+                if not isin:
+                    continue
+                for name in filter(None, (r["short_names"] or "").split("|")):
+                    phrases.append((isin, light(name), "short_name"))
+                for tok in filter(None, (r["uppercase_only"] or "").split("|")):
+                    upper.append((isin, tok))
+        for a in con.execute("SELECT alias, isin FROM company_aliases WHERE checked=1 AND isin IS NOT NULL"):
+            phrases.append((a["isin"], a["alias"], "alias"))
+        _mention_index = {"phrases": [p for p in phrases if p[1]], "upper": upper}
+    return _mention_index
+
+
+def mentions(con, text):
+    """Companies mentioned in a headline or summary: list of {isin, phrase, variant}."""
+    idx = mention_index(con)
+    texts = {"short_name": f" {light(text)} ", "alias": f" {norm(text)} "}
+    found = {}
+    for isin, phrase, variant in idx["phrases"]:
+        if f" {phrase} " in texts[variant] and isin not in found:
+            found[isin] = {"isin": isin, "phrase": phrase, "variant": variant}
+    for isin, tok in idx["upper"]:
+        if isin not in found and re.search(rf"(?<![A-Za-z]){re.escape(tok)}(?![A-Za-z])", text or ""):
+            found[isin] = {"isin": isin, "phrase": tok, "variant": "uppercase"}
+    return list(found.values())
 
 
 def main():

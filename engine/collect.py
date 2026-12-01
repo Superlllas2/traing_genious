@@ -18,9 +18,9 @@ from datetime import datetime
 
 from . import companies, db
 from .config import AMS, DATA, LOCK_PATH, LOG_PATH, iso, now_utc
-from .net import FetchError, scrub
+from .net import Blocked, FetchError, scrub
 from .notify import send
-from .sources import afm, eodhd_news, eodhd_prices, financialreports, marketaux
+from .sources import afm, eodhd_news, eodhd_prices, financialreports, gdelt, gnews, marketaux, rss, wikipedia
 
 # (source name, module). Order: free official sources first, paced paid source last.
 SOURCES = [
@@ -31,6 +31,10 @@ SOURCES = [
     ("marketaux", marketaux),
     ("eodhd_news", eodhd_news),
     ("financialreports", financialreports),
+    ("rss", rss),
+    ("wikipedia", wikipedia),
+    ("gnews", gnews),
+    ("gdelt", gdelt),
 ]
 
 READABLE = {
@@ -41,6 +45,10 @@ READABLE = {
     "marketaux": "Marketaux news",
     "eodhd_news": "EODHD news",
     "financialreports": "FinancialReports filings",
+    "rss": "the news site feeds",
+    "gnews": "Google News",
+    "wikipedia": "Wikipedia page views",
+    "gdelt": "the GDELT news files",
 }
 
 
@@ -143,11 +151,16 @@ def run_source(con, name, module, now_ams, force=False):
         status = getattr(e, "status", None)
         msg = scrub(str(e) if isinstance(e, FetchError) else f"{type(e).__name__}: {e}")
         failures = st["failures"] + 1
+        db.save_extra(con, name, ctx.extra)
         con.execute("UPDATE source_state SET failures=? WHERE source=?", (failures, name))
         db.log_run(con, name, started, False, status, 0, ctx.calls, ctx.credits, ctx.note, msg[:500])
         con.commit()
         log(f"{name} FAILED ({failures} in a row) {msg}")
-        if failures >= 2 and not st["alerted"]:
+        if isinstance(e, Blocked) and not st["alerted"]:
+            con.execute("UPDATE source_state SET alerted=1 WHERE source=?", (name,))
+            alert(con, "blocked", f"<b>A source refused the app</b>\n{msg[:200]}\nThe app does not try to get around it. "
+                                  "It tries again in 24 hours. You get a message when it works again.")
+        elif failures >= 2 and not st["alerted"]:
             con.execute("UPDATE source_state SET alerted=1 WHERE source=?", (name,))
             alert(con, "source_failing",
                   f"<b>Data collection problem</b>\nThe app could not read {READABLE.get(name, name)} twice in a row "

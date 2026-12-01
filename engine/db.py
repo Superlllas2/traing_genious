@@ -97,6 +97,15 @@ CREATE TABLE IF NOT EXISTS source_state (
     backfill_done INTEGER DEFAULT 0,
     extra TEXT
 );
+CREATE TABLE IF NOT EXISTS attention_daily (
+    company_isin TEXT,
+    day TEXT,
+    source TEXT,          -- for example wikipedia_nl, wikipedia_en
+    metric TEXT,          -- for example views
+    value REAL,
+    first_seen TEXT,
+    PRIMARY KEY (company_isin, day, source, metric)
+);
 CREATE TABLE IF NOT EXISTS alerts (
     id INTEGER PRIMARY KEY,
     sent TEXT,

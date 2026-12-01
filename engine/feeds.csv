@@ -1,0 +1,8 @@
+name,url,language,enabled,terms_note
+nos_economie,https://feeds.nos.nl/nosnieuwseconomie,nl,1,"NOS terms 2025 section 7: private non commercial use for personal information allowed. Website forbids AI bots without permission; only the feed is read (headline, summary, link, time), never article pages. Checked 1 Dec 2026."
+nos_algemeen,https://feeds.nos.nl/nosnieuwsalgemeen,nl,1,"Same NOS terms as above."
+fd,https://fd.nl/?rss,nl,0,"Terms not readable (HTTP 402). FDMG reportedly reserves text and data mining. Off until checked."
+nu_economie,https://www.nu.nl/rss/Economie,nl,0,"DPG Media terms not readable from the Spark. Off until checked."
+telegraaf_financieel,https://www.telegraaf.nl/financieel/rss,nl,0,"Mediahuis terms not readable. Off until checked."
+e24,https://e24.no/rss,no,0,"Forbidden: feed says no input to LLMs or other automated processing without a licence (checked 1 Dec 2026)."
+naftemporiki,https://www.naftemporiki.gr/feed/,el,0,"Terms page is a privacy policy only; reuse not addressed. Off until Ilia decides."

@@ -24,6 +24,7 @@ Last updated: 1 December 2026.
 * Ilia decided on wider news sources (RSS, capped Google News, GDELT test, Tavily free test) and asked for a watch tree with a scheduler. New backlog step 1b and a design proposal in `docs/design_watch_tree_and_scheduler.md`.
 * Envipco timing check: local press explained the fall on the afternoon of 26 November but gave no early warning. Details in `docs/data_sources.md`.
 * Step 1 collector built and running (1 December 2026, `engine/`): first run stored 82,448 inside information announcements, 6,174 Wft notices, 9,643 MAR 19 notices (moved from the download), 531 price lines, 113 news articles and 500 filings. Tests passed: repeat run adds nothing and keeps first seen times, killed run recovers, failure alerts fire once with one recovery message, no key in log or database.
+* Step 1b readers built (2 December 2026): NOS feeds, capped Google News, GDELT one week test, Tavily helper. Wikipedia switched off (Wikimedia wants contact details). Most other news sites are off after the terms check. Company matching now uses a hand made short name list. Price history since 2005 downloaded.
 
 ## In progress
 

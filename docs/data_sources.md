@@ -56,6 +56,10 @@ Avoid: Telegram user clients (Telegram terms forbid aggregating platform data an
 * Free tier limits are at Tavily's discretion (section 5).
 * Status: Ilia accepted the risk on 1 December 2026. Free tier test may run (budget and measure in `docs/backlog.md` step 1b).
 
+**News site terms check (2 December 2026, by a helper agent reading the sites).** E24: feed "provided solely to enable personal use and indexing", forbids "providing input to large language models (LLMs), generative AI systems" and "any other automated processing": off. IEX.nl and Beurs.nl (IEX Media): personal non commercial use only, no copying, no data mining: off. Naftemporiki: terms page is a privacy policy only: off until decided. FD (HTTP 402), NU.nl, Telegraaf, Kathimerini, Finansavisen: terms could not be read from the Spark: off until checked by hand. NOS: on (see above).
+
+**Wikimedia (2 December 2026):** the Wikidata query service and API answer HTTP 429 to our User Agent; Wikimedia asks for contact details in the User Agent. Off until Ilia chooses a contact.
+
 ## Monthly cost now
 
 | Item | Cost |
