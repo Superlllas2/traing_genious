@@ -5,11 +5,12 @@ stock list from EODHD. Prints the funnel per year and writes the notices that
 pass every filter to data/pattern_a_candidates.csv (data/ is git ignored).
 
 Filters, in order (all are the app's choices from docs/decisions.md):
-  1. purchase ("Koop") of a share with an ISIN on the Amsterdam list
+  1. purchase ("Koop") of a share on the Amsterdam list (by ISIN, or by the
+     issuer's LEI when the ISIN in the notice is mistyped or old)
   2. price above 0, unit EUR, venue is not OTC
   3. value of the notice at least EUR 10,000
   4. not a share plan group: 3 or more persons, same issuer, same day, same price
-  5. role looks like CEO, CFO, director or board member
+  5. role looks like a director, top manager or a party related to one
   6. price within 5% of that day's trading range (EODHD daily bar)
 
 Usage: python3 scripts/mar19_purchase_funnel.py [--no-prices]
@@ -84,7 +85,7 @@ def main():
     con.row_factory = sqlite3.Row
     rows = con.execute("""
         SELECT n.meldingid, n.transaction_date d, n.issuer, n.person, n.role,
-               n.closely_associated_with assoc, r.isin, r.kind, r.venue, r.price, r.quantity, r.unit
+               n.closely_associated_with assoc, n.lei, r.isin, r.kind, r.venue, r.price, r.quantity, r.unit
         FROM mar19_notices n JOIN mar19_rows r USING (meldingid)
         WHERE r.table_kind = 'transaction' AND n.detail_status = 200""").fetchall()
 
@@ -92,8 +93,23 @@ def main():
     for r in rows:
         notices[r["meldingid"]].append(r)
 
+    # Filers sometimes mistype the ISIN or use an old one. Learn each issuer's
+    # ticker from the notices whose ISIN is on the list, then match the rest by LEI.
+    lei_votes = collections.defaultdict(collections.Counter)
+    for r in rows:
+        if r["isin"] in listed and r["lei"]:
+            lei_votes[r["lei"]][r["isin"]] += 1
+    lei_isin = {lei: c.most_common(1)[0][0] for lei, c in lei_votes.items()}
+
+    def share_isin(r):
+        if r["isin"] in listed:
+            return r["isin"]
+        if (r["isin"] or "")[:2] not in ("US", "XS") and r["lei"] in lei_isin:
+            return lei_isin[r["lei"]]
+        return None
+
     steps = ["all notices", "1 purchase, Amsterdam share", "2 price above 0, EUR, on a venue",
-             "3 value at least EUR 10,000", "4 not a share plan group", "5 board or top manager",
+             "3 value at least EUR 10,000", "4 not a share plan group", "5 director, top manager or related party",
              "6 price within 5% of the day's range"]
     funnel = {s: collections.Counter() for s in steps}
     stage = {}
@@ -101,7 +117,7 @@ def main():
     for mid, rs in notices.items():
         year = rs[0]["d"][:4]
         funnel[steps[0]][year] += 1
-        buy = [r for r in rs if r["kind"] == "Koop" and r["isin"] in listed]
+        buy = [r for r in rs if r["kind"] == "Koop" and share_isin(r)]
         if not buy:
             continue
         funnel[steps[1]][year] += 1
@@ -115,8 +131,8 @@ def main():
         funnel[steps[3]][year] += 1
         avg = value / sum(r["quantity"] for r in buy)
         stage[mid] = dict(meldingid=mid, date=rs[0]["d"], issuer=rs[0]["issuer"], person=rs[0]["person"],
-                          role=rs[0]["role"], closely_associated_with=rs[0]["assoc"], isin=buy[0]["isin"],
-                          ticker=listed[buy[0]["isin"]]["Code"], value_eur=round(value), avg_price=round(avg, 4))
+                          role=rs[0]["role"], closely_associated_with=rs[0]["assoc"], isin=share_isin(buy[0]),
+                          ticker=listed[share_isin(buy[0])]["Code"], value_eur=round(value), avg_price=round(avg, 4))
 
     # 4: share plan groups (3 or more persons, same issuer, day and price to the cent)
     group = collections.defaultdict(set)

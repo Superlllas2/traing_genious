@@ -24,15 +24,15 @@ Added 1 December 2026 after the Fable review of the hand test.
   | Filter, in order | 2025 | 2026 to 25 Nov |
   | --- | --- | --- |
   | All notices | 1,453 | 1,392 |
-  | Purchase ("Koop") of an Amsterdam listed share | 169 | 246 |
-  | Price above 0, in EUR, on a trading venue | 78 | 99 |
-  | Value at least EUR 10,000 | 66 | 70 |
-  | Not a share plan group (3 or more persons, same day, same price) | 39 | 60 |
-  | Board member or top manager | 39 | 57 |
-  | Price within 5% of that day's range | 39 | 55 |
-  | Counting a company once a month | 9 | 21 |
+  | Purchase ("Koop") of an Amsterdam listed share (matched by ISIN, or by the issuer's LEI when the ISIN in the notice is mistyped or old) | 258 | 265 |
+  | Price above 0, in EUR, on a trading venue | 131 | 114 |
+  | Value at least EUR 10,000 | 103 | 85 |
+  | Not a share plan group (3 or more persons, same day, same price) | 73 | 75 |
+  | Director, top manager or a party related to one | 72 | 72 |
+  | Price within 5% of that day's range | 70 | 68 |
+  | Counting a company once a month | 12 | 22 |
 
-  Limits of this count: a few buyers dominate (2025: 29 of 39 notices are one TomTom board member and OCI's holding company; 2026: 19 of 55 are OCI's holding company). The EUR filter drops purchases in dollars or pounds on foreign exchanges (57 notices in 2025, 114 in 2026: Coca-Cola Europacific Partners, Shell, Unilever, Magnum), which may be real insider buys. The Wft register (large caps) is not in this count. No split yet between routine and opportunistic buyers.
+  Limits of this count: a few buyers dominate (2025: 55 of 70 notices are Magnum managers, one TomTom board member and OCI's holding company; 2026: 40 of 68 are Magnum managers and OCI's holding company). Without the TomTom board member and the OCI holding company, 9 cases remain in 2025 and 18 in 2026. About half of the purchase notices drop at the EUR and venue step, mostly purchases in dollars or pounds on foreign exchanges (Coca-Cola Europacific Partners, Shell, Unilever, Magnum), which may be real insider buys. The role filter removes almost nothing and counts a director's holding company as a related party. The Wft register (large caps) is not in this count. No split yet between routine and opportunistic buyers.
 - [ ] **Purchases on foreign exchanges.** Decide how to treat Amsterdam listed companies whose managers buy in USD or GBP in New York or London: convert the value, and check the price against that exchange's range (needs prices for the foreign line).
 
 - [ ] **Add the Wft register to pattern A.** It has no role field and covers board members only; a buy is a rise in the ordinary share position with a value per share above 0. Check overlap with MAR 19 notices so a deal is not counted twice. First counts, Amsterdam listed issuers only (name matching approximate): position increases of at least EUR 10,000 that are not part of a same day group of 3 or more: 84 in 2024, 115 in 2025, 108 in 2026 to 30 November, from 24 to 33 issuers a year. Not yet filtered for option exercises (the value per share may be an exercise price) or routine buyers (for example one a.s.r. board member buys about EUR 11,700 every month, which P7238 would call routine). So the raw flow is about 2 a week; how many survive the filters is still to measure.
@@ -159,7 +159,7 @@ Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
 
 ## 5. Test on past data (backtest)
 
-Live logging alone is too slow to prove anything: the MAR 19 register gave 9 insider buying cases in 2025 and 21 in 2026, counting a company once a month (measured 1 December 2026, see step 1a; the Wft register and foreign exchange purchases would add to this). At that rate 200 independent items take many years. So the patterns are tested on history first, and the live log confirms.
+Live logging alone is too slow to prove anything: the MAR 19 register gave 12 insider buying cases in 2025 and 22 in 2026, counting a company once a month (measured 1 December 2026, see step 1a; the Wft register and foreign exchange purchases would add to this). At that rate 200 independent items take many years. So the patterns are tested on history first, and the live log confirms.
 
 - [ ] Data: AFM notices 2005 to 2026 with detail pages (from step 1a), the second dealings source if found, FinancialReports history for buyback and share issue filings (check the credit cost first), EODHD daily prices for all Amsterdam stocks including delisted ones (check that the plan has them; survivorship matters), the AEX.
 - [ ] Entry time: the AFM export has no publication time. Use the transaction date plus 3 business days (the legal reporting window) as the earliest possible first seen. App's choice, conservative, stated in the report.

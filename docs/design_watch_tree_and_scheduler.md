@@ -69,7 +69,7 @@ One queue of small jobs. One heavy model job runs at a time. A job is small (one
 
 * **Untested.** The playbook lists as an open question that no paper tests whether waiting for a confirming next event improves returns. This design is the model's reasoning, not research backed.
 * **A language model always finds something to say.** That is why checks need new input, nodes need a sourced fact, and the judge is rules first.
-* **Load is small at first.** The MAR 19 register gave about 9 (2025) and 21 (2026) insider buying cases a year, counting a company once a month, before the Wft register is added. The scheduler matters later, when news threads are added.
+* **Load is small at first.** The MAR 19 register gave 12 (2025) and 22 (2026) insider buying cases a year, counting a company once a month, before the Wft register is added. The scheduler matters later, when news threads are added.
 
 ## Choices for Ilia
 
