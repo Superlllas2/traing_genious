@@ -180,7 +180,7 @@ Five rules keep the thinking trustworthy, because a language model can write cha
 4. **The price layer gets respect.** When the reasoning and the market disagree, the report says the market may know something the app does not.
 5. **Everything is logged and never edited.** Idea, time, price, layer results, and later the outcome.
 
-The app shows evidence and reasoning. It does not say buy or sell.
+The app shows evidence and reasoning. For Ilia's private use it may suggest trades in buy or sell wording (decision of 1 December 2026); for other users this is decided later.
 
 ## Screens
 

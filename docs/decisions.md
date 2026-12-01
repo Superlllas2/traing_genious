@@ -37,9 +37,10 @@ Entries without a date were made on or before 12 November 2026. When a later dec
 * **Trade notebook.** Ilia's own trades are logged with his reasoning, append only, first through a `/trade` Telegram command, later in the app with a broker import. (1 December 2026)
 * **Learning is a far future goal.** Lessons that adapt to a trader's reasoning and mistakes, built on the research library. Only after the notebook has data, and only after the legal check if others use it. (1 December 2026)
 
+* **Trade wording for private use.** The app may suggest trades in buy or sell wording in messages to Ilia only. Each suggestion carries its evidence, window, what would prove it wrong, and estimated costs. Still no price targets, and the app never trades. How this works for other users is decided later, with a legal check. Replaces the earlier "never says buy or sell" rule for private use. (1 December 2026)
+
 ## Open
 
-* Wording rule. `CLAUDE.md` says the app never says buy or sell. Ilia wants the app to suggest trades. To decide: keep idea cards without buy or sell wording, or allow trade wording for Ilia's private use only.
 
 * Success measure timing. Pattern A needs 6 months and pattern E 12 months, but the success measure judges after three months. Decide whether to judge the feed (Recommended against All news) at three months and the watch patterns separately, later.
 * Which model runs the light layer, and its measured error rate on a labelled test set.

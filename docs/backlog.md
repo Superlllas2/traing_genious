@@ -72,7 +72,7 @@ Digests:
 - [ ] **Morning, 08:30, "Overnight in Dutch stocks":** new AFM director dealings with type, price, volume and value (from the detail pages fetched in step 1), and notable FinancialReports filings grouped as results, guidance or warnings, buybacks, major holdings, management changes, other. Filter out Form 8.x, NAV reports and companies not on the Amsterdam list. At most 8 filings.
 - [ ] **Evening, 18:15, "Today in Dutch stocks":** top 5 risers and fallers (close to close, with a stated minimum volume), each with its move against the AEX, volume against its 20 day average, and whether news or a filing was found that day; attention spikes once 3 days of history exist; late filings and dealings; one playbook line when an item matches a signal. No research line from card P88 on a one day move: the paper measured moves over a whole month (see step 4).
 - [ ] Log every digest and the items in it to the database.
-- [ ] No buy or sell wording, no full article text, links allowed.
+- [ ] Buy or sell wording allowed (private use only), always with evidence, window, what would prove it wrong, and costs. No price targets, no full article text, links allowed.
 
 ## 4. Watch items with follow up
 

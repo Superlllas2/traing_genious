@@ -20,7 +20,7 @@ A personal research assistant that does what a professional trader's head does, 
 
 **The bar to beat:** the 1895 Wereld Aandelen Enhanced Index Fonds after its fees, measured against Ilia's results after trading costs and taxes over the same period. The app aims at few, slow, well reasoned ideas: each with its evidence, a window, what would prove it wrong, and the costs.
 
-Ilia reads, judges and decides. The app never trades and never says buy or sell. Full description: `docs/product_concept.md`. Evidence: `docs/playbook_v1.md`.
+Ilia reads, judges and decides. The app never trades. For Ilia's private use it may suggest trades in buy or sell wording; how this works for other users is decided later, with the legal check of phase 6. Full description: `docs/product_concept.md`. Evidence: `docs/playbook_v1.md`.
 
 ## The target system
 

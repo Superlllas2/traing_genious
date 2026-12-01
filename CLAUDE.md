@@ -9,7 +9,7 @@ Read this first in every session. Then read, in this order:
 ## The project in five lines
 
 * Trading Genious is Ilia's personal market insight app: a news feed that thinks.
-* It reads filings and news all day, marks the items worth following, links them into threads, and on request runs layered "thinking" on an idea. Ilia makes every trading decision. The app never trades and never says buy or sell.
+* It reads filings and news all day, marks the items worth following, links them into threads, and on request runs layered "thinking" on an idea. Ilia makes every trading decision. The app never trades. For Ilia's private use it may suggest trades in buy or sell wording; nothing with that wording goes to anyone else.
 * The evidence comes from a research library of 1,180 method cards from 378 papers (`research/v1`), condensed into `docs/playbook_v1.md`.
 * It runs 24/7 on the Spark (NVIDIA DGX Spark, Ubuntu, user `double-il`, host `spark-d13e`), with local models for the AI parts.
 * Version zero covers **Dutch listed companies only**. Germany, France and the UK come later.
@@ -63,7 +63,7 @@ Known quirks:
 * **The log is append only.** Watch items, alerts and thinking runs are never edited after the fact.
 * **No invented numbers.** Expected effects, windows and directions come from `docs/playbook_v1.md` or the research cards, with the paper id. If the playbook has no number, say so.
 * **Label every statement** in app output as fact (with source), research backed (with paper), or the model's reasoning.
-* **Wording:** no buy or sell, no price targets. Compare with the AEX. End signal messages with "Context, not advice."
+* **Wording:** buy or sell wording is allowed in messages to Ilia only (private use, decided 1 December 2026). Every trade suggestion carries its evidence, window, what would prove it wrong, and estimated costs. No price targets. Compare with the AEX. End signal messages with "Context, not advice."
 * **Be polite to sources:** at most 1 request a second per source, back off on 429 and 5xx, identify the app in the User Agent where allowed.
 * `research/v1` is frozen. Never edit it. A new research round writes to `research/v2`.
 
