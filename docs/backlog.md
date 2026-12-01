@@ -121,6 +121,16 @@ Digests:
 - [ ] `/why <id>`: local model (settings from `research_pipeline`) explains the result from the window's filings, news titles and price path. Pass all numbers in; the prompt forbids new numbers. Starts with "Model's reasoning, not verified:". Under 120 words. Logged.
 - [ ] Keep the watcher running until every open item is checked.
 
+## 4b. Thread watcher ("watch next" that actually runs)
+
+Added 1 December 2026. Today "watch next" is only text; nothing follows it up.
+
+- [ ] **Watch entries are data, not text.** Table `watch_next` (append only, with a separate status log): thread id, company (ticker and LEI), what to watch (a filing type such as results or buyback, a keyword such as "EPPO", a price move, or just a date), due date, created time.
+- [ ] **Match on every intake run.** Each new item (filing, AFM notice, news title) is checked against open watch entries by company and filing type or keyword. A match sends a Telegram message "Something you were watching happened", with the item, its link and the thread, and adds the item to the thread.
+- [ ] **Dates.** Every morning at 08:00: entries and threads whose date has come send a reminder. If nothing happened, the message says so and offers `/extend <id> <date>` or `/close <id>`.
+- [ ] **Telegram commands:** `/threads` lists open threads with their next date; `/watch <ticker> <keyword or filing type> <date>` adds an entry by hand.
+- [ ] Until the light layer exists (engine version zero), watch entries come from the digests, the watch items of step 4, and Ilia's `/watch` commands. Later the light layer writes them.
+
 ## 5. Test on past data (backtest)
 
 Live logging alone is too slow to prove anything: at 14 to 56 pattern A ideas a year (Fable estimate, depends on the unknown share of real purchases), 200 independent items take 3.6 to 14 years. So the patterns are tested on history first, and the live log confirms.

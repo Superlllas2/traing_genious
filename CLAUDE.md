@@ -64,7 +64,7 @@ Ilia is learning finance. Every message must be readable by a casual reader.
 * **Everyday words.** No jargon without an explanation. The first time a finance term appears, explain it in a few plain words in brackets, for example "placement (the company sold new shares to raise money)". Avoid abbreviations; write them out.
 * **Numbers with meaning.** "Fell 31%, from EUR 3.62 to EUR 2.50", not just "minus 31%". Say what is normal when it helps ("about 3 times the usual trading").
 * **Format for a phone.** Telegram HTML (`parse_mode=HTML`): bold section titles, short lines, a blank line between sections, at most about 15 visible lines. Longer detail goes in an expandable quote (`<blockquote expandable>`).
-* **Labels as fixed icons**, one per statement: ✅ fact (with source), 📚 research (with paper and years), 💭 the app's own reasoning. No other emojis.
+* **Labels as fixed icons**, one per statement: 📌 fact (pinned to a source, which is named), 📚 research (with paper and years), 💭 the app's own reasoning. No ✅, ❌ or other icons that suggest approval or a verdict. No other emojis.
 * **One "Words used" line at the end** when a message needed new terms, so Ilia learns them over time.
 * Still required: the label rules, no price targets, and "Context, not advice." at the end.
 
