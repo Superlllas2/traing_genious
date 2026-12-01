@@ -1,6 +1,10 @@
 # Trading Genious: context for Claude Code
 
-Read this first in every session. Then read `docs/status.md` (where things stand) and `docs/backlog.md` (what to build next).
+Read this first in every session. Then read, in this order:
+
+1. `docs/roadmap.md`: the whole project, its phases, and how each backlog step is one slice of the final system. Build every slice so it can stay.
+2. `docs/status.md`: where things stand.
+3. `docs/backlog.md`: what to build next.
 
 ## The project in five lines
 
@@ -23,6 +27,7 @@ Read this first in every session. Then read `docs/status.md` (where things stand
 
 | Path | What it holds |
 | --- | --- |
+| `docs/roadmap.md` | The whole project: target system, phases, how each slice fits, rules every slice follows |
 | `docs/product_concept.md` | What the app is: feed, tracking, threads, thinking layers, depths, memory, delivery |
 | `docs/playbook_v1.md` | Signals, guardrails, rejected ideas and corrections, with paper ids (P numbers) |
 | `docs/decisions.md` | Every decision with its date. Check here before changing direction |

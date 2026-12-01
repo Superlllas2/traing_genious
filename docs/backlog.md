@@ -1,6 +1,6 @@
 # Backlog
 
-Build steps in order. Each step has a short spec. Read `CLAUDE.md` for the rules that apply to all of them.
+Build steps in order. Each step has a short spec. Read `CLAUDE.md` for the rules and `docs/roadmap.md` for where each step fits in the final system.
 
 ## 1. Seven day source test
 
