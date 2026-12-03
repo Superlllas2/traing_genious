@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 
 from . import db, patterns
 from .config import AMS, iso, now_utc
-from .notify import send
+from .notify import link, send
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS watch_items (
@@ -242,11 +242,13 @@ def watch_message(con, wid):
     _, name = ticker_of(con, w["company_isin"])
     end = (datetime.fromisoformat(w["item_first_seen"]) + timedelta(days=round(30.44 * w["window_months"]))).date()
     verb = "do better than" if w["direction"] == "beats" else "do worse than"
+    src = con.execute("SELECT url FROM items WHERE source=? AND source_id=?", (w["item_source"], w["item_id"])).fetchone()
     return (f"<b>WATCH #{wid} {e(name)}</b>\n<i>{p['name']}</i>\n\n"
             f"<b>Bottom line</b>\nThis matches a pattern from the research list. If the pattern holds, "
             f"{e(name)} should {verb} the Dutch market (AEX) until about {end:%d %B %Y}. The app will check "
             f"and tell you.\n\n"
-            f"<b>What happened</b>\n📌 {e(w['note'])} <i>({'AFM' if w['item_source'].startswith('afm') else 'FinancialReports'})</i>\n\n"
+            f"<b>What happened</b>\n📌 {e(w['note'])} <i>({'AFM' if w['item_source'].startswith('afm') else 'FinancialReports'})</i>"
+            f"{link(src['url'] if src else None)}\n\n"
             f"<b>Why it could matter</b>\n📚 {p['evidence']} Evidence is from US shares and untested on Dutch shares.\n\n"
             f"<b>Costs</b>\n💭 Buying and later selling would cost about {w['est_cost_pct']:.1f}% of the money put in. "
             f"This is a rough guess until you choose a broker.\n<blockquote expandable>{e(w['cost_note'])}</blockquote>\n\n"
@@ -282,12 +284,12 @@ def check_message(con, w, d):
              + " <i>(EODHD; share prices adjusted for dividends and splits, the AEX is a price index without dividends)</i>",
              f"💭 After estimated costs of {w['est_cost_pct']:.1f}%: {(d['stock'] - d['aex']) * 100 - w['est_cost_pct']:+.1f} points against the AEX.",
              ""]
-    news = con.execute("""SELECT title FROM items WHERE company_isin=? AND source IN ('afm_inside','financialreports')
+    news = con.execute("""SELECT title, url FROM items WHERE company_isin=? AND source IN ('afm_inside','financialreports')
                           AND first_seen >= ? AND first_seen <= ? ORDER BY first_seen LIMIT 3""",
                        (w["company_isin"], d["start_date"], d["end_date"] + "T23:59:59")).fetchall()
     if news:
         lines.append("<b>News in the window</b>")
-        lines += [f"📌 {e(n['title'][:120])}" for n in news]
+        lines += [f"📌 {e(n['title'][:120])}{link(n['url'])}" for n in news]
         lines.append("")
     lines.append("<b>Running tally</b>")
     for pat, (hits, n) in sorted(t.items()):
@@ -368,7 +370,7 @@ def match_watch_next(con, log=print):
             rows = [r for r in rows if not ROUTINE.search(r["title"] or "")]
         if rows:
             _, name = ticker_of(con, en["company_isin"])
-            body = "\n".join(f"📌 {e((r['title'] or '')[:120])} <i>({r['source']})</i>" for r in rows[:3])
+            body = "\n".join(f"📌 {e((r['title'] or '')[:120])} <i>({r['source']})</i>{link(r['url'])}" for r in rows[:3])
             more = f"\n<i>and {len(rows) - 3} more</i>" if len(rows) > 3 else ""
             label = f"watch #{en['thread_id']}" if en["thread_id"] else f"your /watch entry #{en['id']}"
             send(f"<b>Something you were watching happened: {e(name)}</b>\n<i>{label}"

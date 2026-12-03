@@ -4,6 +4,7 @@ Messages use Telegram HTML. Text longer than Telegram's limit is never cut insid
 fit their content (see digest.py); as a last resort the text is cut at a line break and open tags are
 closed. If Telegram rejects the HTML, the message is sent once more as plain text.
 """
+import html
 import json
 import re
 import urllib.parse
@@ -20,8 +21,15 @@ def plain(text):
     return t.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 
 
+def link(url, label="link"):
+    """A Telegram HTML link to a source, or "" when there is no usable web address."""
+    if not url or not re.match(r"https?://", url):
+        return ""
+    return f' <a href="{html.escape(url, quote=True)}">{html.escape(label, quote=False)}</a>'
+
+
 def safe_cut(text, limit=LIMIT):
-    if len(text) <= limit:
+    if len(plain(text)) <= limit:  # Telegram counts visible text; link addresses do not count
         return text
     cut = text[:limit - 40]
     cut = cut[:cut.rfind("\n")] if "\n" in cut else cut

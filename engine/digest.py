@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 from . import db
 from .config import AMS, iso, now_utc
-from .notify import send
+from .notify import link, plain, send
 
 MIN_TRADED_EUR = 250_000  # minimum traded value for the movers list (the app's choice)
 MAX_FILINGS = 8
@@ -67,7 +67,7 @@ def short(name):
 def dealings(con, since):
     names = company_names(con)
     out = []
-    rows = con.execute("""SELECT i.source_id, i.company_isin, i.title, i.published_raw, r.kind, r.price, r.quantity, r.unit, r.venue
+    rows = con.execute("""SELECT i.source_id, i.company_isin, i.title, i.url, i.published_raw, r.kind, r.price, r.quantity, r.unit, r.venue
         FROM items i JOIN mar19_rows r ON r.meldingid=i.source_id AND r.table_kind='transaction'
         WHERE i.source='afm_mar19' AND i.backfill<=? AND i.first_seen >= ? AND i.company_isin IS NOT NULL
         ORDER BY i.first_seen""", (PREVIEW_BACKFILL, since)).fetchall()
@@ -82,7 +82,7 @@ def dealings(con, since):
         comp = short(names.get(r["company_isin"], ("", ""))[1])
         money = f"{r['unit'] or ''} {value:,.0f}".strip() if value else "no price given"
         out.append((value, f"📌 <b>{e(comp)}</b>: {e(who)} {verb} {r['quantity'] or 0:,.0f} shares "
-                           f"at {r['price'] or 0:,.2f} {e(r['unit'] or '')} (about {e(money)}) <i>(AFM)</i>",
+                           f"at {r['price'] or 0:,.2f} {e(r['unit'] or '')} (about {e(money)}) <i>(AFM)</i>{link(r['url'])}",
                     ("afm_mar19", r["source_id"])))
     wft = con.execute("""SELECT source_id, company_isin, title, raw_json FROM items WHERE source='afm_wft' AND backfill<=?
                          AND first_seen >= ? AND company_isin IS NOT NULL""", (PREVIEW_BACKFILL, since)).fetchall()
@@ -119,20 +119,23 @@ def filings(con, since):
     rows = con.execute("""SELECT source, source_id, company_isin, title, url, kind FROM items
         WHERE source IN ('afm_inside','financialreports') AND backfill<=? AND first_seen >= ?
         AND company_isin IS NOT NULL ORDER BY first_seen""", (PREVIEW_BACKFILL, since)).fetchall()
-    seen, grouped = set(), {}
+    kept, urls = {}, {}
     for r in rows:
         title = r["title"] or ""
         if SKIP.search(title) or (r["source"] == "financialreports" and r["kind"] in ("MRQ", "DVA")):
             continue
         key = (r["company_isin"], re.sub(r"\W+", "", title.lower())[:40])
-        if key in seen:
-            continue
-        seen.add(key)
+        if r["url"] and key not in urls:
+            urls[key] = r["url"]  # the AFM copy has no web address; a FinancialReports copy of the same release does
+        if key not in kept:
+            kept[key] = r
+    grouped = {}
+    for key, r in kept.items():
+        title = r["title"] or ""
         group = next((g for g, pat in GROUPS if re.search(pat, title, re.I)), "Other news from companies")
         comp = short(names.get(r["company_isin"], ("", ""))[1])
-        link = f' <a href="{e(r["url"])}">link</a>' if r["url"] else ""
         src = "AFM" if r["source"] == "afm_inside" else "FinancialReports"
-        grouped.setdefault(group, []).append((f"📌 <b>{e(comp)}</b>: {e(title[:140])} <i>({src})</i>{link}",
+        grouped.setdefault(group, []).append((f"📌 <b>{e(comp)}</b>: {e(title[:140])} <i>({src})</i>{link(urls.get(key))}",
                                               (r["source"], r["source_id"])))
     order = [g for g, _ in GROUPS] + ["Other news from companies"]
     out, total = [], sum(len(v) for v in grouped.values())
@@ -214,11 +217,14 @@ def movers(con, day):
 def news_today(con, isin, day):
     lo = iso(datetime.fromisoformat(day + "T00:00:00").replace(tzinfo=AMS))
     hi = iso(datetime.fromisoformat(day + "T17:30:00").replace(tzinfo=AMS))
-    rows = con.execute("""SELECT source, title, match_info FROM items WHERE company_isin=? AND
+    rows = con.execute("""SELECT source, title, url, match_info FROM items WHERE company_isin=? AND
         COALESCE(published_utc, first_seen) >= ? AND first_seen <= ?
         AND source IN ('afm_inside','financialreports','eodhd_news','rss','gnews','gdelt','marketaux')""",
                        (isin, lo, hi)).fetchall()
     rows = [r for r in rows if r["source"] != "eodhd_news" or json.loads(r["match_info"] or "{}").get("matched")]
+    # the headline shown: official sources first, then one with a web address
+    official = ("afm_inside", "financialreports")
+    rows.sort(key=lambda r: (r["source"] not in official, not r["url"]))
     return rows
 
 
@@ -228,7 +234,8 @@ def mover_line(con, m, day):
     n = news_today(con, m["isin"], day)
     if n:
         srcs = sorted({r["source"] for r in n})
-        why = f"news found: {e(n[0]['title'][:80])} <i>({', '.join(srcs)})</i>"
+        url = n[0]["url"] or next((r["url"] for r in n if r["url"] and r["title"] == n[0]["title"]), None)
+        why = f"news found: {e(n[0]['title'][:80])} <i>({', '.join(srcs)})</i>{link(url)}"
     else:
         why = "no news found in our sources"
     rel = m["rel"] * 100
@@ -241,12 +248,12 @@ def pattern_a_today(con, since):
     """New MAR 19 notices today that pass the pattern A filters (docs/decisions.md)."""
     names = company_names(con)
     out = []
-    for r in con.execute("""SELECT i.source_id, i.company_isin, i.title, i.raw_json,
+    for r in con.execute("""SELECT i.source_id, i.company_isin, i.title, i.url, i.raw_json,
             SUM(r.price*r.quantity) v FROM items i JOIN mar19_rows r ON r.meldingid=i.source_id
             WHERE i.source='afm_mar19' AND i.backfill<=? AND i.first_seen >= ? AND r.table_kind='transaction'
             AND r.kind='Koop' AND r.price > 0 AND r.unit='EUR' AND COALESCE(r.venue,'OTC') != 'OTC'
             AND i.company_isin IS NOT NULL GROUP BY i.source_id HAVING v >= 10000""", (PREVIEW_BACKFILL, since)):
-        out.append((names[r["company_isin"]][1], r["title"], r["v"]))
+        out.append((names[r["company_isin"]][1], r["title"], r["v"], r["url"]))
     return out
 
 
@@ -289,8 +296,8 @@ def evening(con, now_ams):
     pa = pattern_a_today(con, since)
     if pa:
         parts.append("<b>Matches a researched pattern</b>")
-        for comp, who, v in pa:
-            parts.append(f"📌 <b>{e(short(comp))}</b>: {e(who)} bought shares for about €{v:,.0f} <i>(AFM)</i>")
+        for comp, who, v, url in pa:
+            parts.append(f"📌 <b>{e(short(comp))}</b>: {e(who)} bought shares for about €{v:,.0f} <i>(AFM)</i>{link(url)}")
         parts.append("📚 Shares bought by their own top managers beat the market by about 4.5% over the next year "
                      "(US shares 1975 to 1994, paper P6936). Not tested on Dutch shares yet.")
         parts.append("")
@@ -305,7 +312,7 @@ def fit(text, limit=3900):
     """Drop list lines (from the end of the longest section) until the digest fits one message."""
     lines = text.split("\n")
     dropped = 0
-    while len("\n".join(lines)) > limit:
+    while len(plain("\n".join(lines))) > limit:  # visible text; link addresses do not count
         idx = [i for i, l in enumerate(lines) if l.startswith("📌") or l.startswith("     ")]
         if not idx:
             break
