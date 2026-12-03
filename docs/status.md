@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 1 December 2026.
+Last updated: 3 December 2026.
 
 ## Done
 
@@ -26,7 +26,7 @@ Last updated: 1 December 2026.
 * Step 1 collector built and running (1 December 2026, `engine/`): first run stored 82,448 inside information announcements, 6,174 Wft notices, 9,643 MAR 19 notices (moved from the download), 531 price lines, 113 news articles and 500 filings. Tests passed: repeat run adds nothing and keeps first seen times, killed run recovers, failure alerts fire once with one recovery message, no key in log or database.
 * Step 1b readers built (2 December 2026): NOS feeds, capped Google News, GDELT one week test, Tavily helper. Wikipedia switched off (Wikimedia wants contact details). Most other news sites are off after the terms check. Company matching now uses a hand made short name list. Price history since 2005 downloaded.
 * Steps 3, 4, 4b and a first step 5 built (2 December 2026): digests, watch items with window checks, the thread watcher with Telegram commands, and the test on past data (`docs/backtest_report.md`).
-* News links (3 December 2026): every item cited in a Telegram message now carries a "link" to its source when we have a web address: evening movers ("news found"), the pattern line, morning filings and director deals, watch alerts, watch checks and new watch items. Press releases that exist only in the AFM inside information register have no link (the AFM export holds the title only); they get the link of a FinancialReports or news copy of the same release when there is one. Message length now counts visible text, so long link addresses do not push items out.
+* News links (3 December 2026): every item cited in a Telegram message now carries a "link" to its source page: evening movers ("news found", first headline only), the pattern line, morning filings and director deals, watch alerts, watch checks and new watch items. AFM press releases link to their page in the AFM inside information register (`details?id=` plus the formid; checked by hand for a new and an old id). The 82,467 stored press releases got this address filled in once. Message length now counts visible text; Telegram accepted a test with 8,378 raw characters of long links.
 
 ## In progress
 
@@ -45,8 +45,6 @@ Last updated: 1 December 2026.
 * To stop: `crontab -e` and remove the two Trading Genious lines.
 
 ## Open problems
-
-* AFM only press releases have no link. Option: a web search link on the title, labelled "search".
 
 * EODHD's company list is incomplete: 8 lines without ISIN, and InPost, JDE Peet's, Ferrovial, Galapagos, Air France KLM, Euronext and Unibail return no prices. The app only covers companies with EODHD prices.
 * Only the NOS feeds are on; most news sites' terms are restrictive or unreadable. Wikipedia is off.

@@ -135,7 +135,7 @@ def filings(con, since):
         group = next((g for g, pat in GROUPS if re.search(pat, title, re.I)), "Other news from companies")
         comp = short(names.get(r["company_isin"], ("", ""))[1])
         src = "AFM" if r["source"] == "afm_inside" else "FinancialReports"
-        grouped.setdefault(group, []).append((f"📌 <b>{e(comp)}</b>: {e(title[:140])} <i>({src})</i>{link(urls.get(key))}",
+        grouped.setdefault(group, []).append((f"📌 <b>{e(comp)}</b>: {e(title[:140])} <i>({src})</i>{link(r["url"] or urls.get(key))}",
                                               (r["source"], r["source_id"])))
     order = [g for g, _ in GROUPS] + ["Other news from companies"]
     out, total = [], sum(len(v) for v in grouped.values())

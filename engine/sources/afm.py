@@ -27,6 +27,8 @@ from . import interval_due
 EXPORT = "https://www.afm.nl/export.aspx?type={type}&format=xml"
 DETAIL = ("https://www.afm.nl/nl-nl/sector/registers/meldingenregisters/"
           "transacties-leidinggevenden-mar19-/details?id=")
+INSIDE_DETAIL = ("https://www.afm.nl/nl-nl/sector/registers/meldingenregisters/"
+                 "openbaarmaking-voorwetenschap/details?id=")  # one page per press release, keyed by formid
 TYPES = {
     "afm_mar19": "0ee836dc-5520-459d-bcf4-a4a689de6614",
     "afm_wft": "1b934036-12ad-4950-9773-31361d5adbd9",
@@ -169,6 +171,7 @@ def run_inside(ctx, now_ams):
         d = element_dict(v)
         isin = companies.by_name(ctx.con, d.get("statutairenaam"))
         if insert_item(ctx.con, ctx, d.get("formid"), kind="inside", title=d.get("titel"),
+                       url=INSIDE_DETAIL + d["formid"] if d.get("formid") else None,
                        issuer_raw=d.get("statutairenaam"), company_isin=isin,
                        published_raw=d.get("publicationdate"),
                        published_utc=local_to_utc(d.get("publicationdate"), fmt), raw=d):

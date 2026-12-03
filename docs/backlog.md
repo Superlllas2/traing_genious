@@ -115,7 +115,7 @@ Every 30 minutes from 07:00 to 22:00 Amsterdam time, every 2 hours at night, unl
 
 General rules for every digest:
 
-- [ ] Every line is labelled: fact (with source link), research backed (with paper id and data years), or reasoning.
+- [ ] Every line is labelled: fact (with source link), research backed (with paper id and data years), or reasoning. *(Source links added to digests and watch messages on 3 December 2026.)*
 - [ ] Every digest ends with "Context, not advice."
 - [ ] "No news" is always written as "no news found in our sources", because the sources miss items.
 

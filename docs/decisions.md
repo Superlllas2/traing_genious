@@ -81,7 +81,7 @@ Entries without a date were made on or before 12 November 2026. When a later dec
   * News feeds: only NOS is switched on; other outlets stay off until their terms are checked. Wikipedia page views are off until Ilia chooses a contact for the User Agent.
   * Prices are refreshed in full every Sunday morning, so all closes stay on one dividend and split adjusted basis.
 
-* **Links to sources in messages.** Every item a Telegram message cites carries a link to its source page when we have one. The app only links; it never fetches the article. No made up addresses: AFM press releases without a copy elsewhere stay unlinked. (3 December 2026, Ilia's request)
+* **Links to sources in messages.** Every item a Telegram message cites carries a link to its source page when we have one. The app only links; it never fetches the article. Only addresses that were checked to open: AFM press releases use their page in the AFM register. (3 December 2026, Ilia's request)
 
 ## Open
 
