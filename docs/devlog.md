@@ -1,0 +1,46 @@
+# Development log
+
+One entry per work session, newest first. The log keeps the reasoning and the path taken, including dead ends and mistakes. Other files keep other things:
+
+* `docs/status.md`: where things stand now.
+* `docs/decisions.md`: the decisions themselves, with dates.
+* Git history: what changed in the code.
+
+Entries are added, never rewritten. If an entry turns out to be wrong, a later entry says so.
+
+## How to write an entry
+
+```
+## <date>: <what the session was about>
+
+**Goal:** what Ilia asked for, in his words where possible.
+**What was done:** short list, with commit ids.
+**Reasoning:** why this approach and not another.
+**What went wrong or changed on the way:** wrong guesses, failed tests, corrections.
+**Open:** what is left, and what to check next time.
+```
+
+## 3 December 2026: Links to the news in Telegram messages
+
+**Goal:** "Can we add news links for the news that matter?"
+
+**What was done:**
+* Every item that a Telegram message names now ends with a "link" to its source: evening movers, the insider purchase line, morning filings and director deals, and all watch messages (commit b147a51).
+* AFM press releases link to their page in the AFM register. New releases get the address when collected; the 82,467 stored ones got it filled in once (commit 4906645).
+* Message length now counts the text Ilia sees, not the raw HTML.
+
+**Reasoning:**
+* One shared helper (`link()` in `engine/notify.py`) builds every link. It accepts only http and https addresses and escapes quotes, because one bad character would make Telegram reject the HTML and the whole message would arrive as plain text.
+* For each mover only one headline is shown, so the code picks it on purpose: official sources first, then one that has a web address. Before, it took whichever row came first.
+* Telegram limits the visible text to 4,096 characters; the addresses inside links do not count. Google News addresses are about 200 characters each, so counting raw HTML would have pushed real items out of the digests.
+* The app only links to articles. It never fetches them, as the source terms require.
+
+**What went wrong or changed on the way:**
+* First conclusion was that AFM press releases have no web page, because the AFM data download holds only the title. A review asked for proof. One look at the AFM register website showed a page per release, keyed by the release number already stored. Lesson: check the website, not only the data download, before saying something does not exist.
+* Older releases use a different number format. Tested one old page by hand before filling those in too.
+* Two test messages went to Ilia's Telegram (marked TEST): the 2 December evening digest, and 25 long links in one message. Both were accepted with formatting intact. The test went through `notify.send` directly, because `engine.digest --send` writes to the digest log and would move the start point of the next morning digest.
+* A copy of the database was saved in the session's temporary folder before the one time fill.
+
+**Open:**
+* Watch check messages were only tested with made up numbers; no real check has happened yet.
+* Only the first headline per mover is linked.

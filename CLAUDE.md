@@ -34,6 +34,7 @@ Read this first in every session. Then read, in this order:
 | `docs/data_sources.md` | Planned data sources and their terms |
 | `docs/data_sources_checks.md` | What actually worked when tested from the Spark (18 and 19 November 2026) |
 | `docs/status.md` | Current state. Update it at the end of every session |
+| `docs/devlog.md` | Development log: one entry per session with the reasoning, dead ends and mistakes. Newest first, never rewritten |
 | `docs/backlog.md` | Next build steps, in order, with specs |
 | `docs/design_watch_tree_and_scheduler.md` | Proposal: how watch items branch into a tree, the judge that stops it, and the priority order of all thinking work |
 | `research/v1/` | Frozen research library (method cards, chapters, paper list). Read only |
@@ -93,4 +94,5 @@ Ilia is learning finance. Every message must be readable by a casual reader.
 1. Update `docs/status.md`: what changed, what runs on the Spark now (timers, services), open problems.
 2. Tick or update items in `docs/backlog.md`.
 3. Add any new decision to `docs/decisions.md` with the date.
-4. Commit and push.
+4. Add an entry to `docs/devlog.md`: goal, what was done, reasoning, what went wrong on the way, what is open.
+5. Commit and push.
