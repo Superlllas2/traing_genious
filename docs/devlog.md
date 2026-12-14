@@ -20,6 +20,17 @@ Entries are added, never rewritten. If an entry turns out to be wrong, a later e
 **Open:** what is left, and what to check next time.
 ```
 
+## 14 December 2026: Rerun of the test on past data, and Wft insider buys
+
+**Goal:** Ilia: "move on in the backlog and test".
+**What was done:**
+* Reran `python3 -m engine.backtest` with all MAR 19 detail pages (download finished). Pattern A: 48 events, all from 2020 on (b363b64).
+* Found why nothing before 2020: the AFM export leaves the role empty in 987 of 1,033 notices of 2017 to 2019, and old detail pages often lack ISIN and price or say OTC. Added a separate check A2 (empty role accepted unless filed for a closely associated person): 25 more events, 32% hit. Live rule unchanged (272 candidates before and after) (b363b64, 0c6af83).
+* Added pattern AW, insider buys inferred from the Wft directors register, in the test only (rule written into the docstring before returns were computed). 866 raw buys, 302 counted, 53% hit, t 0.9.
+**Reasoning:** the advisor review warned that cron runs this working tree every 15 minutes, so the Wft rule was kept out of `engine/watch.py`; wiring it in would also send a burst of late items. Rules fixed before results, so A2 and AW are reported apart and labelled.
+**What went wrong or changed on the way:** after counting (not returns) one Heineken Holding controlling shareholder made 300 of the 866 raw buys, almost daily; a "without frequent buyers" row (more than 20 raw buys) was added before returns were seen. Commit 0c6af83 also carried the daily source test report, which cron had rewritten; it holds numbers only and is meant to be in git.
+**Open:** keep, drop or unsure per source is still not written. Whether AW or A go live is Ilia's decision. The MAR 19 and Wft overlap (15 of 866) is a rough surname match, not checked by hand.
+
 ## 14 December 2026: Sending the hidden Vivoryon watch item late
 
 **Goal:** Ilia said yes to sending watch #120 (Vivoryon share placement) now.

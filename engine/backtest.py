@@ -21,6 +21,25 @@ Pattern G, buyback completed (AFM inside information register, title matches "co
 Pattern H, new shares issued (inside information register, title matches placement, rights issue, capital
   increase and similar, but not sales of existing shares by shareholders): entry as G; window 12 months;
   expected direction: trails the AEX. H is a warning, so no "net after costs" is shown for it.
+Pattern AW, insider buying in the Wft directors register (added 14 December 2026, rule written before any
+  return was computed; reported on its own, not merged into A). The register has no transaction type, venue
+  or role (it covers board members only), so a buy is inferred:
+  * issuer matched to a company on today's Amsterdam list;
+  * a change line in ordinary shares or depositary receipts ("Gewoon aandeel", "Certificaat van aandeel")
+    with a quantity above 0, a value per share above 0, in EUR, not under discretionary management
+    ("VrijeHandBeheer" Nee); value of the notice at least EUR 10,000;
+  * not an option exercise or vesting: no other holding (options, awards, units) falls between the
+    positions before and after, and no change line in another instrument is negative;
+  * value per share within 5% of that day's trading range; a missing price bar fails (in this register it
+    is the only sign of a market trade);
+  * not a group: 3 or more persons buying shares of the same issuer on the same date;
+  * entry: the obligation date ("DatumMeldingsplicht") plus 3 business days, as for A (live notices so far
+    were first seen a median of 1 day after that date, 90% within 3 days, only 17 notices);
+  * window 6 months (182 days); expected direction: beats the AEX.
+  * Not split into routine and opportunistic buyers (needs 3 years of each person's trades, playbook A).
+    Added before any return was seen, after counting matches: one controlling shareholder of Heineken
+    Holding made 300 of the 866 raw buys (almost daily, mostly 2010 to 2014). So the report also shows a
+    row without frequent buyers: persons with more than 20 raw buys in total (the app's choice).
 Rule changes: on 2 December 2026, after the first run had been seen, the release time rule above and the
 exclusion of sales by shareholders were added, based on reading a sample of matched titles.
 For all: one event per company and pattern within 30 days (the first one counts). Only windows that have
@@ -109,6 +128,92 @@ def events_a(con):
         c["entry_day"] = add_business_days(c["tdate"], 3).isoformat()
         out.append(c)
     return out
+
+
+WFT_SHARES = ("Gewoon aandeel", "Certificaat van aandeel")
+
+
+def _aslist(x):
+    return x if isinstance(x, list) else [x] if x else []
+
+
+def _num(x):
+    try:
+        return float(str(x).replace(",", "."))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def events_aw(con, stats=None):
+    """Pattern AW (Wft directors register), rules in the module docstring."""
+    stats = stats if stats is not None else defaultdict(int)
+    listed = {r["isin"]: r["ticker"] for r in con.execute("SELECT isin, ticker FROM companies")}
+    cands = []
+    for r in con.execute("SELECT source_id, company_isin, raw_json FROM items WHERE source='afm_wft'"):
+        stats["notices"] += 1
+        if r["company_isin"] not in listed:
+            continue
+        stats["listed"] += 1
+        d = json.loads(r["raw_json"] or "{}")
+        changes = _aslist((d.get("Wijzigingen") or {}).get("Wijziging"))
+        buy = [w for w in changes if w.get("SoortEffect") in WFT_SHARES and _num(w.get("AantalEffecten")) > 0]
+        if not buy:
+            continue
+        stats["share increase"] += 1
+        buy = [w for w in buy if _num(w.get("WaardePerAandeel")) > 0 and w.get("Valuta") == "EUR"
+               and w.get("VrijeHandBeheer") == "Nee"]
+        value = sum(_num(w["AantalEffecten"]) * _num(w["WaardePerAandeel"]) for w in buy)
+        if not buy or value < 10_000:
+            continue
+        stats["priced, EUR, own account, at least EUR 10,000"] += 1
+        before = {p.get("SoortEffect"): _num(p.get("AantalEffecten"))
+                  for p in _aslist((d.get("Voorposities") or {}).get("Voorpositie"))}
+        after = {p.get("SoortEffect"): _num(p.get("AantalEffecten"))
+                 for p in _aslist((d.get("Naposities") or {}).get("Napositie"))}
+        if any(k not in WFT_SHARES and after.get(k, 0) < v for k, v in before.items()) or any(
+                w.get("SoortEffect") not in WFT_SHARES and _num(w.get("AantalEffecten")) < 0 for w in changes):
+            continue
+        stats["no exercise or vesting"] += 1
+        try:
+            td = datetime.strptime(d["DatumMeldingsplicht"], "%m/%d/%Y").date()
+        except (KeyError, ValueError):
+            continue
+        qty = sum(_num(w["AantalEffecten"]) for w in buy)
+        cands.append(dict(id=r["source_id"], isin=r["company_isin"], ticker=listed[r["company_isin"]], tdate=td,
+                          value=value, price=value / qty, person=d.get("Meldingsplichtige") or ""))
+    group = defaultdict(set)
+    for c in cands:
+        group[(c["isin"], c["tdate"])].add(c["person"])
+    out = []
+    for c in cands:
+        if len(group[(c["isin"], c["tdate"])]) >= 3:
+            continue
+        stats["not a group"] += 1
+        bar = con.execute("SELECT low, high FROM prices WHERE code=? AND exchange='AS' AND date=?",
+                          (c["ticker"], c["tdate"].isoformat())).fetchone()
+        if not (bar and bar["low"] and bar["high"] and bar["low"] * 0.95 <= c["price"] <= bar["high"] * 1.05):
+            continue
+        stats["price within the day's range"] += 1
+        c["entry_day"] = add_business_days(c["tdate"], 3).isoformat()
+        out.append(c)
+    return out
+
+
+def wft_mar19_overlap(con, evs):
+    """How many AW events also have a MAR 19 notice (same issuer, surname, within 5 days)."""
+    mar = defaultdict(list)
+    for r in con.execute("SELECT company_isin, raw_json FROM items WHERE source='afm_mar19' AND company_isin IS NOT NULL"):
+        d = json.loads(r["raw_json"] or "{}")
+        td = patterns.tdate(d)
+        sur = (d.get("person_surname") or (d.get("person") or "").split(" ")[0]).strip(", ").lower()
+        if td and sur:
+            mar[r["company_isin"]].append((td, sur))
+    hits = 0
+    for e in evs:
+        name = e["person"].lower()
+        if any(abs((td - e["tdate"]).days) <= 5 and sur in name for td, sur in mar.get(e["isin"], [])):
+            hits += 1
+    return hits
 
 
 def events_inside(con, pattern):
@@ -267,6 +372,36 @@ def main():
         md.append(f"| Company and year pairs (rough count of independent cases) | {s['clusters']} | | | | | | | |")
     for size in ("large", "mid", "small"):
         md.append(fmt_row(f"Size {size}", summary([r for r in rows if r["size"] == size], "beats")))
+    for y in sorted({r["year"] for r in rows}):
+        md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], "beats")))
+    md.append("")
+    st = defaultdict(int)
+    evs = events_aw(con, st)
+    per_person = defaultdict(int)
+    for e in evs:
+        per_person[e["person"]] += 1
+    frequent = {p for p, n in per_person.items() if n > 20}
+    rows = evaluate(evs, px, 182, "beats", last_day)
+    s = summary(rows, "beats")
+    rows_nf = evaluate([e for e in evs if e["person"] not in frequent], px, 182, "beats", last_day)
+    funnel = ", ".join(f"{k} {v}" for k, v in st.items())
+    md += ["## AW. Insider buying in the Wft directors register (P634, P6936, P5477), expected: beats the AEX", "",
+           "Rule in the box above (pattern AW). The register has no transaction type, venue or role, so a buy is "
+           "inferred from a rise in the share position with a price per share. Reported apart from A.", "",
+           f"* Funnel: {funnel}.",
+           f"* Also in the MAR 19 register (same issuer, surname, within 5 days, approximate): "
+           f"{wft_mar19_overlap(con, evs)} of {len(evs)}.",
+           f"* Frequent buyers (more than 20 raw buys): {len(frequent)} persons, "
+           f"{sum(per_person[p] for p in frequent)} raw buys.", "",
+           "| Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", fmt_row("All", s)]
+    if s:
+        md.append(f"| Company and year pairs (rough count of independent cases) | {s['clusters']} | | | | | | | |")
+    md.append(fmt_row("Without frequent buyers", summary(rows_nf, "beats")))
+    for size in ("large", "mid", "small"):
+        md.append(fmt_row(f"Size {size}", summary([r for r in rows if r["size"] == size], "beats")))
+        md.append(fmt_row(f"Size {size}, without frequent buyers",
+                          summary([r for r in rows_nf if r["size"] == size], "beats")))
     for y in sorted({r["year"] for r in rows}):
         md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], "beats")))
     md.append("")

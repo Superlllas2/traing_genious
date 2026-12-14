@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 3 December 2026.
+Last updated: 14 December 2026.
 
 ## Done
 
@@ -28,6 +28,8 @@ Last updated: 3 December 2026.
 * Steps 3, 4, 4b and a first step 5 built (2 December 2026): digests, watch items with window checks, the thread watcher with Telegram commands, and the test on past data (`docs/backtest_report.md`).
 * News links (3 December 2026): every item cited in a Telegram message now carries a "link" to its source page: evening movers ("news found", first headline only), the pattern line, morning filings and director deals, watch alerts, watch checks and new watch items. AFM press releases link to their page in the AFM inside information register (`details?id=` plus the formid; checked by hand for a new and an old id). The 82,467 stored press releases got this address filled in once. Message length now counts visible text; Telegram accepted a test with 8,378 raw characters of long links.
 
+* Test on past data rerun (14 December 2026) with all 9,678 MAR 19 detail pages. Insider buying (A): 48 events since 2020, 48% hit, t 0.1, small caps negative. Before 2020 the register mostly lacks role, price or ISIN; a separate check without role (A2) adds 25 events, 32% hit. New: insider buying in the Wft register (AW), 302 events from 2007, 53% hit, plus 0.3 points against the average Amsterdam share, t 0.9; large caps 66% hit on 56 events. Buyback completion (G): 165 events, 58% hit, t 2.9. Share issue warning (H): 103 events, 64% trailed. All history, not a promise: survivorship bias, overlapping windows, rules partly the app's choices.
+
 ## In progress
 
 * Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Test message sent and delivered on 1 December 2026 (private chat).
@@ -35,8 +37,6 @@ Last updated: 3 December 2026.
 * Second Telegram account (14 December 2026): Ilia's own second account can get every message. Its chat id goes in `.env` as `TELEGRAM_EXTRA_CHAT_IDS`. Chat ids of unknown senders are kept in `source_state` (`telegram_commands`, `unknown_chats`).
 
 ## Running on the Spark
-
-* **One off download** of MAR 19 detail pages for 2005 to 2024 (`scripts/afm_backfill.py`, detached, started 1 December 23:10, about 5.7 hours). When it ends: `python3 -m engine.backtest`.
 
 * **Collector** (`python3 -m engine.collect`), cron every 15 minutes since 1 December 2026, 23:15. Sources: AFM inside information, MAR 19 and Wft registers, EODHD prices and news, Marketaux, FinancialReports. Database `data/tg.db`, log `data/source_test.log`, cron output `data/cron.out`.
 * **Digests**: sent by the collector on weekdays, morning after 08:30 and evening after 18:15 (`engine/digest.py`). First morning digest: Wednesday 2 December.
@@ -52,8 +52,6 @@ Last updated: 3 December 2026.
 * Only the NOS feeds are on; most news sites' terms are restrictive or unreadable. Wikipedia is off.
 * The history test (`docs/backtest_report.md`) is a first look: insider buying has only 20 events until the old detail pages are in; survivorship bias; overlapping windows.
 
-* Before the step 1 collector: use the AFM `publicationdate` as the issuer's publication time, add readers for the Wft and inside information registers, measure FinancialReports against the AFM register, and define an entry time rule for Wft notices (they carry an obligation date, not a publication time).
-
 * EODHD news for `ASML.AS` returned an unrelated article (Seagate). Relevance must be measured in the source test.
 * FinancialReports `countries=NL` includes companies listed outside Amsterdam and routine forms.
 * `docs/product_concept.md` still describes four markets and subscriptions in its build order and delivery sections. `docs/decisions.md` now overrides both (Netherlands only first, personal use only).
@@ -61,5 +59,6 @@ Last updated: 3 December 2026.
 
 ## Next
 
-* Let the collector run 7 days, then write the source test report (`docs/backlog.md` step 1, daily report and after 7 days).
-* Meanwhile: step 1b readers (RSS, capped Google News, Wikipedia views, GDELT test, Tavily test), company aliases for the AFM name only registers, and the daily report script.
+* The 7 day source test ended around 8 December. Still to write: keep, drop or unsure per source (and the GDELT verdict), leaving out 13 December (old AFM releases distort its delays).
+* Ilia to decide: should Wft insider buys (AW) become live watch items, given no clear edge in the test? Same question for pattern A itself.
+* Backlog step 1a leftovers: purchases on foreign exchanges, overlap of FinancialReports with the AFM registers.
