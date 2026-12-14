@@ -245,6 +245,28 @@ def main():
         for y in sorted({r["year"] for r in rows}):
             md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], direction), code == "H"))
         md.append("")
+    # Separate check, added 14 December 2026 after the results above were seen: before 2020 the AFM register
+    # leaves the role empty in almost every notice, so pattern A finds nothing in those years. Kept apart from
+    # the fixed rule above and never used live.
+    evs = [dict(c, entry_day=add_business_days(c["tdate"], 3).isoformat()) for c in patterns.pattern_a_role_missing(con)]
+    rows = evaluate(evs, px, 182, "beats", last_day)
+    s = summary(rows, "beats")
+    md += ["## A2. Insider buying, role not given (separate check, not the fixed rule)", "",
+           "Added on 14 December 2026, after the results above were seen. Before 2020 the AFM register leaves the "
+           "role empty in almost every notice, so pattern A cannot find buys in those years. This check accepts an "
+           "empty role when the notice is not filed for a closely associated person (a relative or a holding "
+           "company of the manager). Every other pattern A filter is unchanged. Without a role these may include "
+           "large shareholders or lower managers, so treat it as a rough check, not as evidence for pattern A.", "",
+           f"Raw matches: {len(evs)}.", "",
+           "| Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |", fmt_row("All", s)]
+    if s:
+        md.append(f"| Company and year pairs (rough count of independent cases) | {s['clusters']} | | | | | | | |")
+    for size in ("large", "mid", "small"):
+        md.append(fmt_row(f"Size {size}", summary([r for r in rows if r["size"] == size], "beats")))
+    for y in sorted({r["year"] for r in rows}):
+        md.append(fmt_row(f"Year {y}", summary([r for r in rows if r["year"] == y], "beats")))
+    md.append("")
     REPORT.write_text("\n".join(md) + "\n")
     print("written", REPORT, "| detail rows imported:", added)
 

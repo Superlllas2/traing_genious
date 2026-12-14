@@ -1,6 +1,6 @@
 # Test on past data
 
-**History, not a promise.** Generated 02 December 2026 by `python3 -m engine.backtest`. Numbers only.
+**History, not a promise.** Generated 14 December 2026 by `python3 -m engine.backtest`. Numbers only.
 
 ## Rules (fixed before the results were looked at)
 
@@ -38,40 +38,45 @@ events are counted as independent although windows of the same company overlap.
 
 ## Data
 
-* Prices: EODHD daily, last date 2026-12-01. Only companies on today's Amsterdam list (survivorship bias: companies that were delisted, taken over or went bankrupt are missing, which usually flatters results).
-* AFM MAR 19 notices: 9643; with detail pages (transaction type): 2945. Pattern A only uses notices with detail pages, so years without them are missing.
+* Prices: EODHD daily, last date 2026-12-11. Only companies on today's Amsterdam list (survivorship bias: companies that were delisted, taken over or went bankrupt are missing, which usually flatters results).
+* AFM MAR 19 notices: 9678; with detail pages (transaction type): 9678. Pattern A only uses notices with detail pages, so years without them are missing.
 * **Read the "Vs all" column first.** Share returns include dividends but the AEX is a price index without dividends, so "Mean" (share minus AEX) is flattered by roughly the dividend yield, about 3% a year. "Vs all" compares with the average Amsterdam share, dividends on both sides.
 * Columns: n = events, companies, hit = share of events in the expected direction, mean and median = share minus AEX in percentage points, vs all = share minus the equal weighted Amsterdam average, net = mean in the expected direction minus estimated round trip costs, t = mean divided by its standard error (overlapping windows make it look stronger than it is).
 
 ## A. Insider buying (P634, P6936, P5477), expected: beats the AEX
 
-Raw matches before the 30 day rule and the ended window rule: 138.
+Raw matches before the 30 day rule and the ended window rule: 272.
 
 | Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All | 20 | 11 | 65% | +8.8 | +9.0 | +10.7 | +8.0 | 1.8 |
-| Company and year pairs (rough count of independent cases) | 14 | | | | | | | |
-| Size large | 9 | 4 | 67% | +8.0 | +9.4 | +12.0 | +7.6 | 1.3 |
-| Size mid | 7 | 4 | 57% | +6.9 | +8.4 | +7.7 | +6.2 | 0.7 |
-| Size small | 4 | 4 | 75% | +13.9 | +18.7 | +12.9 | +11.7 | 0.9 |
+| All | 48 | 21 | 48% | +0.4 | -2.7 | +1.9 | -0.6 | 0.1 |
+| Company and year pairs (rough count of independent cases) | 38 | | | | | | | |
+| Size large | 21 | 7 | 57% | +4.7 | +1.8 | +9.3 | +4.4 | 1.4 |
+| Size mid | 13 | 6 | 38% | +3.8 | -4.1 | +1.8 | +3.0 | 0.5 |
+| Size small | 14 | 12 | 43% | -9.4 | -9.9 | -9.1 | -11.5 | -0.8 |
+| Year 2020 | 4 | 3 | 50% | +19.2 | +19.7 | +5.9 | +18.2 | 0.9 |
+| Year 2021 | 3 | 3 | 0% | -8.0 | -7.6 | -7.1 | -9.5 | -3.4 |
+| Year 2022 | 6 | 5 | 17% | -20.2 | -14.4 | -16.4 | -20.9 | -1.9 |
+| Year 2023 | 8 | 6 | 38% | -13.4 | -4.3 | -6.7 | -14.0 | -0.9 |
+| Year 2024 | 6 | 6 | 50% | -0.9 | +0.6 | -0.7 | -2.7 | -0.1 |
 | Year 2025 | 11 | 7 | 64% | +10.9 | +8.4 | +9.2 | +10.0 | 1.7 |
-| Year 2026 | 9 | 7 | 67% | +6.2 | +12.6 | +12.4 | +5.5 | 0.8 |
+| Year 2026 | 10 | 8 | 70% | +7.8 | +15.2 | +14.2 | +7.2 | 1.1 |
 
 ## G. Buyback completed (P488), expected: beats the AEX
 
-Raw matches before the 30 day rule and the ended window rule: 192.
+Raw matches before the 30 day rule and the ended window rule: 264.
 
 | Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All | 164 | 39 | 57% | +6.9 | +4.0 | +5.6 | +6.3 | 2.8 |
-| Company and year pairs (rough count of independent cases) | 133 | | | | | | | |
-| Size large | 98 | 21 | 61% | +7.8 | +4.9 | +5.9 | +7.5 | 2.8 |
+| All | 165 | 39 | 58% | +7.2 | +4.3 | +6.0 | +6.6 | 2.9 |
+| Company and year pairs (rough count of independent cases) | 134 | | | | | | | |
+| Size large | 99 | 21 | 62% | +8.3 | +5.4 | +6.4 | +7.9 | 2.9 |
 | Size mid | 51 | 20 | 55% | +6.3 | +3.1 | +5.6 | +5.6 | 1.1 |
 | Size small | 15 | 9 | 40% | +3.2 | -1.3 | +4.1 | +1.0 | 0.4 |
 | Year 2006 | 2 | 2 | 50% | +2.8 | +2.8 | -7.9 | +2.5 | 0.4 |
-| Year 2007 | 10 | 9 | 40% | -2.5 | -3.7 | -2.6 | -3.2 | -0.7 |
+| Year 2007 | 10 | 9 | 40% | -2.4 | -3.7 | -2.6 | -3.1 | -0.7 |
 | Year 2008 | 5 | 3 | 80% | +5.6 | +8.5 | -1.0 | +5.3 | 1.8 |
-| Year 2011 | 2 | 2 | 100% | +27.0 | +27.0 | +30.9 | +26.6 | 6.3 |
+| Year 2011 | 2 | 2 | 100% | +26.9 | +26.9 | +30.9 | +26.6 | 6.2 |
 | Year 2012 | 2 | 2 | 100% | +20.1 | +20.1 | +9.7 | +19.7 | 2.2 |
 | Year 2013 | 2 | 2 | 100% | +15.5 | +15.5 | +5.5 | +15.2 | 1.4 |
 | Year 2014 | 4 | 4 | 25% | -20.6 | -17.1 | -25.0 | -21.1 | -1.7 |
@@ -80,35 +85,35 @@ Raw matches before the 30 day rule and the ended window rule: 192.
 | Year 2017 | 7 | 7 | 29% | -1.7 | -2.6 | -5.7 | -2.4 | -0.6 |
 | Year 2018 | 11 | 9 | 27% | +0.1 | -7.0 | +3.9 | -0.7 | 0.0 |
 | Year 2019 | 13 | 11 | 23% | -20.1 | -16.7 | -20.5 | -20.9 | -3.5 |
-| Year 2020 | 7 | 7 | 71% | +37.9 | +46.7 | +9.8 | +37.4 | 1.6 |
+| Year 2020 | 7 | 7 | 71% | +38.0 | +46.7 | +9.8 | +37.5 | 1.6 |
 | Year 2021 | 18 | 13 | 78% | +9.4 | +12.0 | +9.9 | +8.7 | 2.3 |
 | Year 2022 | 19 | 13 | 53% | +3.0 | +1.0 | +11.2 | +2.3 | 0.4 |
 | Year 2023 | 16 | 12 | 62% | +4.6 | +2.5 | +13.4 | +4.0 | 0.7 |
 | Year 2024 | 20 | 17 | 60% | +12.6 | +12.7 | +4.1 | +12.0 | 2.0 |
-| Year 2025 | 15 | 12 | 87% | +26.1 | +28.4 | +29.2 | +25.6 | 3.3 |
+| Year 2025 | 16 | 13 | 88% | +27.7 | +28.8 | +31.2 | +27.3 | 3.6 |
 
 ## H. New shares issued (warning) (P483, P5777), expected: trails the AEX
 
-Raw matches before the 30 day rule and the ended window rule: 171.
+Raw matches before the 30 day rule and the ended window rule: 217.
 
 | Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All | 102 | 45 | 65% | -6.0 | -11.0 | -11.0 | n/a (warning) | -1.0 |
-| Company and year pairs (rough count of independent cases) | 86 | | | | | | | |
+| All | 103 | 46 | 64% | -5.5 | -10.9 | -10.5 | n/a (warning) | -0.9 |
+| Company and year pairs (rough count of independent cases) | 87 | | | | | | | |
 | Size large | 12 | 6 | 33% | +23.7 | +21.3 | +12.6 | n/a (warning) | 2.1 |
 | Size mid | 33 | 20 | 61% | -10.4 | -6.8 | -16.5 | n/a (warning) | -1.5 |
-| Size small | 57 | 26 | 74% | -9.6 | -18.6 | -12.8 | n/a (warning) | -1.0 |
-| Year 2006 | 3 | 2 | 67% | -10.5 | -14.8 | -18.6 | n/a (warning) | -0.5 |
-| Year 2007 | 3 | 3 | 100% | -18.5 | -11.1 | -14.1 | n/a (warning) | -1.7 |
+| Size small | 58 | 27 | 72% | -8.8 | -18.0 | -11.8 | n/a (warning) | -0.9 |
+| Year 2006 | 3 | 2 | 67% | -10.5 | -14.8 | -18.7 | n/a (warning) | -0.5 |
+| Year 2007 | 3 | 3 | 100% | -18.5 | -11.1 | -14.2 | n/a (warning) | -1.7 |
 | Year 2008 | 2 | 2 | 100% | -15.3 | -15.3 | -53.3 | n/a (warning) | -1.8 |
 | Year 2009 | 5 | 4 | 80% | -26.0 | -41.3 | -29.9 | n/a (warning) | -2.3 |
 | Year 2010 | 5 | 5 | 20% | +11.2 | +7.0 | +1.6 | n/a (warning) | 1.7 |
 | Year 2011 | 2 | 2 | 50% | -31.3 | -31.3 | -23.7 | n/a (warning) | -0.7 |
-| Year 2012 | 1 | 1 | 0% | +29.9 | +29.9 | +23.0 | n/a (warning) | 0.0 |
-| Year 2013 | 8 | 5 | 38% | +6.4 | +14.2 | -15.0 | n/a (warning) | 0.6 |
+| Year 2012 | 1 | 1 | 0% | +29.9 | +29.9 | +22.9 | n/a (warning) | 0.0 |
+| Year 2013 | 8 | 5 | 38% | +6.4 | +14.2 | -15.1 | n/a (warning) | 0.6 |
 | Year 2014 | 4 | 3 | 50% | +6.9 | +7.6 | +0.2 | n/a (warning) | 0.5 |
 | Year 2015 | 4 | 4 | 75% | -10.1 | -8.5 | -15.2 | n/a (warning) | -1.3 |
-| Year 2016 | 5 | 4 | 20% | +126.2 | +74.5 | +119.7 | n/a (warning) | 1.4 |
+| Year 2016 | 5 | 4 | 20% | +126.2 | +74.5 | +119.6 | n/a (warning) | 1.4 |
 | Year 2017 | 3 | 3 | 33% | +3.2 | +6.3 | -2.7 | n/a (warning) | 0.4 |
 | Year 2018 | 2 | 2 | 100% | -34.3 | -34.3 | -30.7 | n/a (warning) | -2.2 |
 | Year 2019 | 8 | 6 | 88% | -22.0 | -21.6 | -23.1 | n/a (warning) | -3.8 |
@@ -117,5 +122,25 @@ Raw matches before the 30 day rule and the ended window rule: 171.
 | Year 2022 | 6 | 5 | 50% | -4.5 | -4.4 | +3.9 | n/a (warning) | -0.3 |
 | Year 2023 | 6 | 6 | 83% | -24.7 | -31.3 | -16.2 | n/a (warning) | -0.7 |
 | Year 2024 | 8 | 6 | 88% | -35.1 | -37.5 | -39.1 | n/a (warning) | -3.5 |
-| Year 2025 | 11 | 10 | 82% | -29.3 | -41.8 | -26.3 | n/a (warning) | -2.8 |
+| Year 2025 | 12 | 11 | 75% | -23.7 | -36.6 | -20.2 | n/a (warning) | -2.2 |
+
+## A2. Insider buying, role not given (separate check, not the fixed rule)
+
+Added on 14 December 2026, after the results above were seen. Before 2020 the AFM register leaves the role empty in almost every notice, so pattern A cannot find buys in those years. This check accepts an empty role when the notice is not filed for a closely associated person (a relative or a holding company of the manager). Every other pattern A filter is unchanged. Without a role these may include large shareholders or lower managers, so treat it as a rough check, not as evidence for pattern A.
+
+Raw matches: 31.
+
+| Group | n | Companies | Hit | Mean | Median | Vs all | Net after costs | t |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| All | 25 | 15 | 32% | -2.5 | -5.2 | -4.2 | -3.9 | -0.4 |
+| Company and year pairs (rough count of independent cases) | 19 | | | | | | | |
+| Size large | 4 | 4 | 50% | +22.9 | +14.5 | +20.1 | +22.6 | 1.1 |
+| Size mid | 7 | 6 | 43% | +3.2 | -0.2 | +1.9 | +2.5 | 0.2 |
+| Size small | 14 | 6 | 21% | -12.6 | -5.2 | -14.2 | -14.7 | -2.1 |
+| Year 2013 | 2 | 2 | 50% | +10.6 | +10.6 | -4.2 | +9.2 | 0.8 |
+| Year 2014 | 2 | 2 | 100% | +69.9 | +69.9 | +67.9 | +69.4 | 14.4 |
+| Year 2016 | 8 | 5 | 38% | +2.2 | -2.7 | +0.6 | +0.9 | 0.4 |
+| Year 2017 | 2 | 2 | 50% | +2.3 | +2.3 | -4.6 | +1.0 | 0.2 |
+| Year 2018 | 5 | 4 | 20% | -6.1 | -9.0 | -4.3 | -8.0 | -2.1 |
+| Year 2019 | 6 | 4 | 0% | -35.7 | -27.4 | -34.4 | -37.3 | -3.2 |
 

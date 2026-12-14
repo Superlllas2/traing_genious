@@ -28,7 +28,20 @@ def tdate(raw):
 
 def pattern_a(con, where="1=1", params=()):
     """Return MAR 19 notices passing every pattern A filter, as dicts with isin, ticker, meldingid,
-    transaction date, person, role, value, average price. `where` filters the items table (alias i)."""
+    transaction date, person, role, value, average price. `where` filters the items table (alias i).
+
+    A notice with an empty role (most notices before 2020 have none in the AFM register) fails the role
+    filter. The test on past data counts those separately with `role_missing_ok=True`: then an empty role
+    passes when the notice is not filed for a closely associated person. Live watch items never use it."""
+    return _pattern_a(con, where, params, role_missing_ok=False)
+
+
+def pattern_a_role_missing(con):
+    """Notices that pass every pattern A filter only because an empty role is accepted (test on past data)."""
+    return [c for c in _pattern_a(con, "1=1", (), role_missing_ok=True) if not c["role"]]
+
+
+def _pattern_a(con, where, params, role_missing_ok):
     listed = {r["isin"]: r["ticker"] for r in con.execute("SELECT isin, ticker FROM companies")}
     lei = {}
     for r in con.execute("""SELECT DISTINCT json_extract(i.raw_json,'$.lei') l, r.isin FROM items i
@@ -56,7 +69,9 @@ def pattern_a(con, where="1=1", params=()):
         value = sum(p * q for _, p, q in buy)
         role = raw.get("role") or raw.get("functie") or ""
         td = tdate(raw)
-        if value < MIN_VALUE_EUR or not ROLE.search(role) or not td:
+        role_ok = ROLE.search(role) or (role_missing_ok and not role.strip()
+                                        and not (raw.get("closely_associated_with") or "").strip())
+        if value < MIN_VALUE_EUR or not role_ok or not td:
             continue
         qty = sum(q for _, _, q in buy) or 1
         cands.append(dict(id=nid, isin=buy[0][0], ticker=listed[buy[0][0]], tdate=td, value=value,
