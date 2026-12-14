@@ -45,6 +45,19 @@ def load_env():
     return env
 
 
+def chat_ids(env=None):
+    """Ilia's Telegram chats: TELEGRAM_CHAT_ID first, then TELEGRAM_EXTRA_CHAT_IDS (comma separated).
+    Only Ilia's own accounts go here: the app is for his private use (docs/decisions.md, 1 December 2026)."""
+    env = env if env is not None else load_env()
+    ids = [env.get("TELEGRAM_CHAT_ID", "")] + env.get("TELEGRAM_EXTRA_CHAT_IDS", "").split(",")
+    out = []
+    for i in (x.strip() for x in ids):
+        if i and i not in out:
+            out.append(i)
+    return out
+
+
 def secret_values():
     """Values to scrub from any text before it is logged."""
-    return [v for k, v in load_env().items() if v and len(v) >= 8 and k != "TELEGRAM_CHAT_ID"]
+    return [v for k, v in load_env().items()
+            if v and len(v) >= 8 and k not in ("TELEGRAM_CHAT_ID", "TELEGRAM_EXTRA_CHAT_IDS")]

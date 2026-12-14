@@ -1,4 +1,4 @@
-"""Send plain text messages to Ilia's Telegram chat only.
+"""Send plain text messages to Ilia's own Telegram chats only (TELEGRAM_CHAT_ID plus TELEGRAM_EXTRA_CHAT_IDS).
 
 Usage: python3 scripts/telegram_send.py [--html] FILE [FILE ...]
 Each file is sent as one message. --html sends with Telegram HTML formatting. Keys come from .env and are never printed.
@@ -23,8 +23,19 @@ def load_env():
     return env
 
 
+def chats(env):
+    ids = [env.get("TELEGRAM_CHAT_ID", "")] + env.get("TELEGRAM_EXTRA_CHAT_IDS", "").split(",")
+    return list(dict.fromkeys(i.strip() for i in ids if i.strip()))
+
+
 def send(text, env, html=False):
-    fields = {"chat_id": env["TELEGRAM_CHAT_ID"], "text": text}
+    """Send to every chat; ok means the main chat got it."""
+    results = [send_one(c, text, env, html) for c in chats(env)]
+    return results[0] if results else (False, "no chat id")
+
+
+def send_one(chat, text, env, html=False):
+    fields = {"chat_id": chat, "text": text}
     if html:
         fields["parse_mode"] = "HTML"
         fields["link_preview_options"] = json.dumps({"is_disabled": True})

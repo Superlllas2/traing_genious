@@ -20,6 +20,18 @@ Entries are added, never rewritten. If an entry turns out to be wrong, a later e
 **Open:** what is left, and what to check next time.
 ```
 
+## 14 December 2026: A second Telegram account for Ilia
+
+**Goal:** "Can we add a new account into the telegram bot? The person did /start." The account is Ilia's own second account.
+**What was done:**
+* `engine/config.py`: `chat_ids()` reads `TELEGRAM_CHAT_ID` and the new optional `TELEGRAM_EXTRA_CHAT_IDS`.
+* `engine/notify.py`: every message goes to all of Ilia's chats. Success means the main chat got it, so the digest retry never sends the main chat a copy twice. A failed extra chat is reported in the error text.
+* `engine/commands.py`: commands are answered from any of Ilia's chats, in the chat that asked. Unknown senders get no answer, but their chat id and name are kept in the state.
+* `scripts/telegram_send.py`: sends to all chats too.
+**Reasoning:** the hard rule allows Ilia's own use only, so the list is for his accounts; other people still need the licence check per source first.
+**What went wrong or changed on the way:** the /start from the second account had already been read and dropped by the 15 minute collector run, so its chat id was lost. That is why unknown senders are now remembered.
+**Open:** `research_pipeline/notify.py` still sends to the main chat only (research progress messages; left as is).
+
 ## 3 December 2026: Links to the news in Telegram messages
 
 **Goal:** "Can we add news links for the news that matter?"

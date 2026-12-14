@@ -31,6 +31,7 @@ Last updated: 3 December 2026.
 ## In progress
 
 * Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Test message sent and delivered on 1 December 2026 (private chat).
+* Second Telegram account (14 December 2026): Ilia's own second account can get every message. Its chat id goes in `.env` as `TELEGRAM_EXTRA_CHAT_IDS`. Chat ids of unknown senders are kept in `source_state` (`telegram_commands`, `unknown_chats`).
 
 ## Running on the Spark
 

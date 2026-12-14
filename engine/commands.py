@@ -1,5 +1,7 @@
 """Telegram commands from Ilia, read on every collector run (so answers come within 15 minutes).
-Only messages from TELEGRAM_CHAT_ID are answered; everything else is ignored.
+Only messages from Ilia's own chats (TELEGRAM_CHAT_ID, TELEGRAM_EXTRA_CHAT_IDS) are answered, in the chat
+that asked. Others get no answer; their chat id and name are kept in the state so Ilia can add his own
+new account later.
 
   /status                         numbers of the last day: items per source, failures, open watches
   /threads                        open watch items and watch entries with their next date
@@ -13,7 +15,7 @@ import urllib.parse
 from datetime import date, timedelta
 
 from . import db, watch
-from .config import AMS, iso, load_env, now_utc
+from .config import AMS, chat_ids, iso, load_env, now_utc
 from .net import FetchError, fetch
 from .notify import send
 
@@ -101,9 +103,10 @@ def handle(con, text):
 
 def tick(con, log=print):
     watch.setup(con)
-    chat = str(load_env().get("TELEGRAM_CHAT_ID", ""))
+    allowed = set(chat_ids())
     st = db.state(con, "telegram_commands")
     offset = st["extra"].get("offset", 0)
+    unknown = st["extra"].get("unknown_chats", {})
     try:
         ups = updates(offset)
     except FetchError as err:
@@ -112,11 +115,18 @@ def tick(con, log=print):
     for u in ups:
         offset = max(offset, u["update_id"] + 1)
         m = u.get("message") or {}
-        if str((m.get("chat") or {}).get("id")) != chat or not (m.get("text") or "").startswith("/"):
+        c = m.get("chat") or {}
+        cid = str(c.get("id"))
+        if cid not in allowed:
+            if c.get("id") is not None:
+                unknown[cid] = {"name": c.get("first_name") or c.get("title") or "", "username": c.get("username") or "",
+                                "last_seen": iso(now_utc())}
+            continue
+        if not (m.get("text") or "").startswith("/"):
             continue
         reply = handle(con, m["text"])
         con.commit()
-        send(reply)
+        send(reply, chat=cid)
         log(f"telegram command {m['text'].split()[0]} answered")
-    db.save_extra(con, "telegram_commands", {"offset": offset})
+    db.save_extra(con, "telegram_commands", {"offset": offset, "unknown_chats": unknown})
     con.commit()

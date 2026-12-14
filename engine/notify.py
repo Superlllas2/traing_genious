@@ -1,4 +1,7 @@
-"""Telegram messages to Ilia's chat only (TELEGRAM_CHAT_ID). Never logs the token.
+"""Telegram messages to Ilia's own chats only (TELEGRAM_CHAT_ID plus TELEGRAM_EXTRA_CHAT_IDS). Never logs the token.
+
+A message goes to every chat. Success means the main chat got it, so a caller that retries on failure
+never sends the main chat a copy twice; a failed extra chat is reported in the second return value.
 
 Messages use Telegram HTML. Text longer than Telegram's limit is never cut inside a tag: callers should
 fit their content (see digest.py); as a last resort the text is cut at a line break and open tags are
@@ -9,7 +12,7 @@ import json
 import re
 import urllib.parse
 
-from .config import load_env
+from .config import chat_ids, load_env
 from .net import FetchError, fetch
 
 LIMIT = 4000
@@ -50,11 +53,7 @@ def _post(fields):
     return json.loads(body).get("ok", False)
 
 
-def send(text, html=True):
-    env = load_env()
-    token, chat = env.get("TELEGRAM_BOT_TOKEN"), env.get("TELEGRAM_CHAT_ID")
-    if not token or not chat:
-        return False, "Telegram not configured"
+def _send_one(chat, text, html):
     fields = {"chat_id": chat, "text": safe_cut(text) if html else plain(text)[:LIMIT]}
     if html:
         fields["parse_mode"] = "HTML"
@@ -68,3 +67,21 @@ def send(text, html=True):
             return _post({"chat_id": chat, "text": plain(text)[:LIMIT]}), f"HTML rejected ({e}), sent as plain text"
         except FetchError as e2:
             return False, str(e2)
+
+
+def send(text, html=True, chat=None):
+    """Send to one chat (chat=...) or, by default, to all of Ilia's chats."""
+    env = load_env()
+    chats = [str(chat)] if chat else chat_ids(env)
+    if not env.get("TELEGRAM_BOT_TOKEN") or not chats:
+        return False, "Telegram not configured"
+    main_ok, notes = False, []
+    for i, c in enumerate(chats):
+        ok, err = _send_one(c, text, html)
+        if i == 0:
+            main_ok = ok
+            if err:
+                notes.append(err)
+        elif not ok or err:
+            notes.append(f"extra chat {i}: {err or 'not delivered'}")
+    return main_ok, "; ".join(notes)

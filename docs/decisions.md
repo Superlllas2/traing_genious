@@ -82,6 +82,7 @@ Entries without a date were made on or before 12 November 2026. When a later dec
   * Prices are refreshed in full every Sunday morning, so all closes stay on one dividend and split adjusted basis.
 
 * **Links to sources in messages.** Every item a Telegram message cites carries a link to its source page when we have one. The app only links; it never fetches the article. Only addresses that were checked to open: AFM press releases use their page in the AFM register. (3 December 2026, Ilia's request)
+* **Ilia's second Telegram account.** The bot sends to Ilia's own accounts only: `TELEGRAM_CHAT_ID` (main) plus `TELEGRAM_EXTRA_CHAT_IDS` (comma separated). This is still private use. Accounts of other people stay closed until the licence check per source. Commands are answered in the chat that asked. Unknown senders get no answer; their chat id is kept in the database state so Ilia can add his own new account. (14 December 2026, Ilia)
 
 ## Open
 
