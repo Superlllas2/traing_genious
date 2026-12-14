@@ -36,7 +36,8 @@ def status(con):
     rows = con.execute("""SELECT source, COUNT(*) n FROM items WHERE first_seen >= ? AND backfill=0
                           GROUP BY source ORDER BY n DESC""", (since,)).fetchall()
     fails = con.execute("SELECT source, COUNT(*) FROM runs WHERE ok=0 AND started >= ? GROUP BY source", (since,)).fetchall()
-    watches = con.execute("""SELECT COUNT(*) FROM watch_items WHERE shown=1
+    watches = con.execute("""SELECT COUNT(*) FROM watch_items
+                             WHERE (shown=1 OR id IN (SELECT watch_id FROM watch_events WHERE kind='shown_late'))
                              AND id NOT IN (SELECT watch_id FROM watch_events WHERE kind='void')""").fetchone()[0]
     last = con.execute("SELECT MAX(finished) FROM runs WHERE source='collector' AND ok=1").fetchone()[0]
     lines = ["<b>Status, last 24 hours</b>", f"Last successful run: {e(last)} (UTC)", ""]

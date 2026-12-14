@@ -20,6 +20,14 @@ Entries are added, never rewritten. If an entry turns out to be wrong, a later e
 **Open:** what is left, and what to check next time.
 ```
 
+## 14 December 2026: Sending the hidden Vivoryon watch item late
+
+**Goal:** Ilia said yes to sending watch #120 (Vivoryon share placement) now.
+**What was done:** `engine/watch.py` got `show_late()`: a `shown_late` event plus the two follow up entries a shown item gets. The message drops the wrong "Duplicate of #47" text and says it was sent late. Result checks, the duplicate check and /status treat such items as shown. Sent to both accounts; Telegram confirmed.
+**Reasoning:** `shown` cannot be edited (append only), and without follow up entries the 12 month result would never be sent.
+**What went wrong or changed on the way:** the first preview still showed "Duplicate of #47"; fixed before sending.
+**Open:** whether to flag the 16,160 re-registered AFM rows as backfill (left as they are for now).
+
 ## 14 December 2026: About 90 watch messages on 13 December
 
 **Goal:** Ilia: "I got around 90 watch messages on 13th of September. What's up?" (He meant 13 December; the app started on 1 December.)

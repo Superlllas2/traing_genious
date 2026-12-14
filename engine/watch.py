@@ -107,6 +107,24 @@ def void(con, wid, reason):
                         (eid, iso(now_utc()), "closed", json.dumps({"by": "void", "reason": reason})))
 
 
+def shown_late(con):
+    """Watch items first hidden by mistake and shown later (a 'shown_late' event)."""
+    return {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind='shown_late'")}
+
+
+def show_late(con, wid, reason):
+    """Show a watch item that was hidden by mistake: add the event and open its follow up entries."""
+    w = con.execute("SELECT * FROM watch_items WHERE id=?", (wid,)).fetchone()
+    con.execute("INSERT INTO watch_events (watch_id, time, kind, data) VALUES (?,?,?,?)",
+                (wid, iso(now_utc()), "shown_late", json.dumps({"reason": reason})))
+    end = (datetime.fromisoformat(w["item_first_seen"]).astimezone(AMS)
+           + timedelta(days=round(30.44 * w["window_months"]))).date()
+    add_watch_next(con, thread_id=wid, company_isin=w["company_isin"], what="company_news", keyword=None, due=None,
+                   anchor=(w["item_source"], w["item_id"]), origin=f"watch item {wid} (shown late)")
+    add_watch_next(con, thread_id=wid, company_isin=w["company_isin"], what="date", keyword=None, due=end.isoformat(),
+                   anchor=(w["item_source"], w["item_id"]), origin=f"window end of watch item {wid}")
+
+
 def create(con, pattern, isin, item_source, item_id, item_first_seen, note):
     ticker, name = ticker_of(con, isin)
     if not ticker:
@@ -115,7 +133,8 @@ def create(con, pattern, isin, item_source, item_id, item_first_seen, note):
     p = PATTERNS[pattern]
     shown = p["shown"]
     lo = iso(datetime.fromisoformat(item_first_seen) - timedelta(days=30))
-    dup = con.execute("""SELECT id FROM watch_items WHERE company_isin=? AND pattern=? AND shown=1
+    dup = con.execute("""SELECT id FROM watch_items WHERE company_isin=? AND pattern=?
+                         AND (shown=1 OR id IN (SELECT watch_id FROM watch_events WHERE kind='shown_late'))
                          AND item_first_seen >= ? AND item_first_seen <= ?
                          AND id NOT IN (SELECT watch_id FROM watch_events WHERE kind='void') ORDER BY id LIMIT 1""",
                       (isin, pattern, lo, item_first_seen)).fetchone()
@@ -259,11 +278,16 @@ def watch_message(con, wid):
     end = (datetime.fromisoformat(w["item_first_seen"]) + timedelta(days=round(30.44 * w["window_months"]))).date()
     verb = "do better than" if w["direction"] == "beats" else "do worse than"
     src = con.execute("SELECT url FROM items WHERE source=? AND source_id=?", (w["item_source"], w["item_id"])).fetchone()
-    return (f"<b>WATCH #{wid} {e(name)}</b>\n<i>{p['name']}</i>\n\n"
+    note, late = w["note"], ""
+    if wid in shown_late(con):  # hidden first as a duplicate of a watch item that was voided later
+        note = re.sub(r"^Duplicate of #\d+ within 30 days: ", "", note)
+        late = ("<i>Sent late: on " + datetime.fromisoformat(w["item_first_seen"]).astimezone(AMS).strftime("%d %B")
+                + " this was wrongly hidden as a repeat of a false watch item.</i>\n\n")
+    return (f"<b>WATCH #{wid} {e(name)}</b>\n<i>{p['name']}</i>\n\n{late}"
             f"<b>Bottom line</b>\nThis matches a pattern from the research list. If the pattern holds, "
             f"{e(name)} should {verb} the Dutch market (AEX) until about {end:%d %B %Y}. The app will check "
             f"and tell you.\n\n"
-            f"<b>What happened</b>\n📌 {e(w['note'])} <i>({'AFM' if w['item_source'].startswith('afm') else 'FinancialReports'})</i>"
+            f"<b>What happened</b>\n📌 {e(note)} <i>({'AFM' if w['item_source'].startswith('afm') else 'FinancialReports'})</i>"
             f"{link(src['url'] if src else None)}\n\n"
             f"<b>Why it could matter</b>\n📚 {p['evidence']} Evidence is from US shares and untested on Dutch shares.\n\n"
             f"<b>Costs</b>\n💭 Buying and later selling would cost about {w['est_cost_pct']:.1f}% of the money put in. "
@@ -346,7 +370,7 @@ def run_checks(con, log=print):
         con.execute("INSERT INTO watch_events (watch_id, time, kind, data) VALUES (?,?,?,?)",
                     (w["id"], iso(now_utc()), "check", json.dumps(d)))
         con.commit()
-        if w["shown"]:
+        if w["shown"] or w["id"] in shown_late(con):
             ok, err = send(check_message(con, w, d))
             log(f"watch check #{w['id']} {'sent' if ok else 'NOT sent ' + err}")
 

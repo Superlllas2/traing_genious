@@ -31,7 +31,7 @@ Last updated: 3 December 2026.
 ## In progress
 
 * Telegram bot: created, chat id found on 1 December 2026 and added to `.env` as `TELEGRAM_CHAT_ID`. Test message sent and delivered on 1 December 2026 (private chat).
-* False watch messages (14 December 2026): on Sunday 13 December the weekly full AFM export brought in 16,160 old press releases (2021 to 2024) under new AFM ids. That made 117 watch items (46 sent), 6 follow up messages and a Monday morning digest of 4,639 "overnight" announcements. Fixed: old AFM releases are now stored as backfill, the 117 items are voided (`scripts/void_afm_reissue.py`). The 16,160 rows stay in `items` with backfill 0 (unchanged; they no longer trigger anything). Open: the real Vivoryon share placement of 14 December (watch #120) was hidden as a duplicate of a false item.
+* False watch messages (14 December 2026): on Sunday 13 December the weekly full AFM export brought in 16,160 old press releases (2021 to 2024) under new AFM ids. That made 117 watch items (46 sent), 6 follow up messages and a Monday morning digest of 4,639 "overnight" announcements. Fixed: old AFM releases are now stored as backfill, the 117 items are voided (`scripts/void_afm_reissue.py`). The 16,160 rows stay in `items` with backfill 0 (unchanged; they no longer trigger anything). The real Vivoryon share placement of 14 December (watch #120), first hidden as a duplicate of a false item, was sent late the same day with Ilia's yes.
 * Second Telegram account (14 December 2026): Ilia's own second account can get every message. Its chat id goes in `.env` as `TELEGRAM_EXTRA_CHAT_IDS`. Chat ids of unknown senders are kept in `source_state` (`telegram_commands`, `unknown_chats`).
 
 ## Running on the Spark
