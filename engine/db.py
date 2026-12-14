@@ -7,6 +7,7 @@ Rules (CLAUDE.md, docs/roadmap.md):
 * Items are kept even when no company matches (company_isin is then empty).
 """
 import json
+from datetime import datetime, timedelta
 import sqlite3
 
 from .config import DATA, DB_PATH, iso, now_utc
@@ -139,16 +140,33 @@ def save_extra(con, source, extra):
     con.execute("UPDATE source_state SET extra=? WHERE source=?", (json.dumps(extra), source))
 
 
+# Sources with a reliable publication time. An item from these published more than STALE_DAYS before we first
+# see it is old content (for example the AFM re-registering old press releases under new ids, found
+# 13 December 2026) and is stored as backfill, so it never counts as news.
+STALE_SOURCES = ("afm_inside",)
+STALE_DAYS = 7
+
+
+def is_stale(source, published_utc, seen):
+    if source not in STALE_SOURCES or not published_utc or not seen:
+        return False
+    try:
+        return datetime.fromisoformat(seen) - datetime.fromisoformat(published_utc) > timedelta(days=STALE_DAYS)
+    except ValueError:
+        return False
+
+
 def insert_item(con, ctx, source_id, *, kind=None, title=None, url=None, issuer_raw=None,
                 company_isin=None, match_info=None, published_raw=None, published_utc=None, raw=None):
     """Insert once. Returns True when the item is new. Existing rows are never changed."""
+    backfill = ctx.backfill or is_stale(ctx.source, published_utc, ctx.seen)
     cur = con.execute(
         """INSERT OR IGNORE INTO items (source, source_id, kind, title, url, issuer_raw, company_isin,
                match_info, published_raw, published_utc, first_seen, prev_poll, backfill, raw_json)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (ctx.source, str(source_id), kind, title, url, issuer_raw, company_isin,
          json.dumps(match_info, ensure_ascii=False) if isinstance(match_info, (dict, list)) else match_info,
-         published_raw, published_utc, ctx.seen, ctx.prev_poll, 1 if ctx.backfill else 0,
+         published_raw, published_utc, ctx.seen, ctx.prev_poll, 1 if backfill else 0,
          json.dumps(raw, ensure_ascii=False) if raw is not None else None))
     return cur.rowcount == 1
 

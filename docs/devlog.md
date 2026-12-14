@@ -20,6 +20,19 @@ Entries are added, never rewritten. If an entry turns out to be wrong, a later e
 **Open:** what is left, and what to check next time.
 ```
 
+## 14 December 2026: About 90 watch messages on 13 December
+
+**Goal:** Ilia: "I got around 90 watch messages on 13th of September. What's up?" (He meant 13 December; the app started on 1 December.)
+**What was done:**
+* Found the cause: the first weekly full AFM inside information export (Sunday 13 December, 00:30 UTC) held 16,160 press releases from 2021 to 2024 that the AFM had re-registered on 3 December 2026 under new ids (`C2411-...` instead of `2024052000...`). The 60 day window runs filter on publication date, so only the full export saw them. 15,122 match a stored release exactly on company, title and publication time; the other 1,038 are also old (mostly November and December 2024).
+* They were stored as new items, so the run made 117 watch items (46 shown and sent), opened 92 follow up entries, and Monday's morning digest reported 4,639 overnight announcements.
+* `engine/db.py`: an `afm_inside` item published more than 7 days before first seen is stored as backfill.
+* `engine/watch.py`: `void()` adds a `void` event and closes the item's entries; voided items are skipped by start prices, checks, tally, the duplicate check; /status too.
+* `scripts/void_afm_reissue.py`: voided the 117 items in the live database after a run on a copy. Replay on the copy: an old release under a new id makes no watch item; a fresh share issue does.
+**Reasoning:** guard on age, not on ids, because the AFM can re-key again. Voiding with events keeps the append only rule. The 16,160 item rows were left as they are: changing them needs Ilia's yes, and going forward nothing reads them as new.
+**What went wrong or changed on the way:** the false items also did harm beyond noise: the real Vivoryon share placement on 14 December (watch #120) was hidden as a "duplicate" of false item #47, and the 5 follow up messages on 14 December were real news filed under false watch items. The log shows 46 watch messages and 6 follow ups, not 90; the rest of Ilia's count is not explained by the log.
+**Open:** whether to send watch #120 now; whether to flag the 16,160 rows as backfill. Google News also stored 2,041 articles with old publication dates since 13 December; it is not used for watch items, but worth a look.
+
 ## 14 December 2026: A second Telegram account for Ilia
 
 **Goal:** "Can we add a new account into the telegram bot? The person did /start." The account is Ilia's own second account.

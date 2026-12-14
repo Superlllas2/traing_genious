@@ -92,6 +92,21 @@ def ticker_of(con, isin):
     return (r["ticker"], r["name"]) if r else (None, None)
 
 
+def voided(con):
+    """Watch items voided after the fact (a 'void' event; the item itself is never edited)."""
+    return {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind='void'")}
+
+
+def void(con, wid, reason):
+    """Void a watch item and close its open entries. Append only: adds rows, changes none."""
+    con.execute("INSERT INTO watch_events (watch_id, time, kind, data) VALUES (?,?,?,?)",
+                (wid, iso(now_utc()), "void", json.dumps({"reason": reason})))
+    for (eid,) in con.execute("SELECT id FROM watch_next WHERE thread_id=?", (wid,)).fetchall():
+        if entry_state(con, eid)[0] != "closed":
+            con.execute("INSERT INTO watch_next_log (entry_id, time, kind, data) VALUES (?,?,?,?)",
+                        (eid, iso(now_utc()), "closed", json.dumps({"by": "void", "reason": reason})))
+
+
 def create(con, pattern, isin, item_source, item_id, item_first_seen, note):
     ticker, name = ticker_of(con, isin)
     if not ticker:
@@ -101,7 +116,8 @@ def create(con, pattern, isin, item_source, item_id, item_first_seen, note):
     shown = p["shown"]
     lo = iso(datetime.fromisoformat(item_first_seen) - timedelta(days=30))
     dup = con.execute("""SELECT id FROM watch_items WHERE company_isin=? AND pattern=? AND shown=1
-                         AND item_first_seen >= ? AND item_first_seen <= ? ORDER BY id LIMIT 1""",
+                         AND item_first_seen >= ? AND item_first_seen <= ?
+                         AND id NOT IN (SELECT watch_id FROM watch_events WHERE kind='void') ORDER BY id LIMIT 1""",
                       (isin, pattern, lo, item_first_seen)).fetchone()
     if dup:
         # the same event from a second source, or a repeat within 30 days: logged, not shown again
@@ -217,7 +233,7 @@ def all_stocks_return(con, d0, d1):
 
 def fix_starts(con):
     """Record the start close for watch items whose first close after first seen now exists."""
-    done = {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind='start'")}
+    done = {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind IN ('start','void')")}
     for w in con.execute("SELECT * FROM watch_items").fetchall():
         if w["id"] in done:
             continue
@@ -259,7 +275,8 @@ def watch_message(con, wid):
 
 def tally(con, pattern=None):
     rows = con.execute("""SELECT w.pattern, ev.data FROM watch_events ev JOIN watch_items w ON w.id=ev.watch_id
-                          WHERE ev.kind='check'""").fetchall()
+                          WHERE ev.kind='check'
+                          AND w.id NOT IN (SELECT watch_id FROM watch_events WHERE kind='void')""").fetchall()
     out = {}
     for r in rows:
         d = json.loads(r["data"])
@@ -303,7 +320,7 @@ def check_message(con, w, d):
 def run_checks(con, log=print):
     """Each morning: check watch items whose window has ended."""
     starts = {r["watch_id"]: json.loads(r["data"]) for r in con.execute("SELECT watch_id, data FROM watch_events WHERE kind='start'")}
-    checked = {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind='check'")}
+    checked = {r[0] for r in con.execute("SELECT watch_id FROM watch_events WHERE kind IN ('check','void')")}
     today = now_utc().astimezone(AMS).date().isoformat()
     for w in con.execute("SELECT * FROM watch_items").fetchall():
         if w["id"] in checked or w["id"] not in starts:
