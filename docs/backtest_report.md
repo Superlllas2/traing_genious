@@ -39,7 +39,7 @@ events are counted as independent although windows of the same company overlap.
 ## Data
 
 * Prices: EODHD daily, last date 2026-12-11. Only companies on today's Amsterdam list (survivorship bias: companies that were delisted, taken over or went bankrupt are missing, which usually flatters results).
-* AFM MAR 19 notices: 9678; with detail pages (transaction type): 9678. Pattern A only uses notices with detail pages, so years without them are missing.
+* AFM MAR 19 notices: 9678; with detail pages (transaction type): 9678. Pattern A only uses notices with detail pages. Before 2020 most notices have no role, price or ISIN, so pattern A finds few buys in those years (see A2).
 * **Read the "Vs all" column first.** Share returns include dividends but the AEX is a price index without dividends, so "Mean" (share minus AEX) is flattered by roughly the dividend yield, about 3% a year. "Vs all" compares with the average Amsterdam share, dividends on both sides.
 * Columns: n = events, companies, hit = share of events in the expected direction, mean and median = share minus AEX in percentage points, vs all = share minus the equal weighted Amsterdam average, net = mean in the expected direction minus estimated round trip costs, t = mean divided by its standard error (overlapping windows make it look stronger than it is).
 
@@ -126,7 +126,7 @@ Raw matches before the 30 day rule and the ended window rule: 217.
 
 ## A2. Insider buying, role not given (separate check, not the fixed rule)
 
-Added on 14 December 2026, after the results above were seen. Before 2020 the AFM register leaves the role empty in almost every notice, so pattern A cannot find buys in those years. This check accepts an empty role when the notice is not filed for a closely associated person (a relative or a holding company of the manager). Every other pattern A filter is unchanged. Without a role these may include large shareholders or lower managers, so treat it as a rough check, not as evidence for pattern A.
+Added on 14 December 2026, after the results above were seen. Before 2020 the AFM register leaves the role empty in almost every notice, so pattern A cannot find buys in those years. Old notices also often lack the price or the ISIN, or give OTC as the venue (2019: 258 of 384 purchase rows), and those still fail. This check accepts an empty role when the notice is not filed for a closely associated person (a relative or a holding company of the manager). Every other pattern A filter is unchanged. Without a role these may include large shareholders or lower managers, so treat it as a rough check, not as evidence for pattern A.
 
 Raw matches: 31.
 

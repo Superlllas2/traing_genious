@@ -223,7 +223,8 @@ def main():
           f"* Prices: EODHD daily, last date {last_day}. Only companies on today's Amsterdam list (survivorship bias: "
           "companies that were delisted, taken over or went bankrupt are missing, which usually flatters results).",
           f"* AFM MAR 19 notices: {total}; with detail pages (transaction type): {det}. Pattern A only uses notices "
-          "with detail pages, so years without them are missing.",
+          "with detail pages. Before 2020 most notices have no role, price or ISIN, so pattern A finds few buys "
+          "in those years (see A2).",
           "* **Read the \"Vs all\" column first.** Share returns include dividends but the AEX is a price index "
           "without dividends, so \"Mean\" (share minus AEX) is flattered by roughly the dividend yield, about 3% a year. "
           "\"Vs all\" compares with the average Amsterdam share, dividends on both sides.",
@@ -253,7 +254,9 @@ def main():
     s = summary(rows, "beats")
     md += ["## A2. Insider buying, role not given (separate check, not the fixed rule)", "",
            "Added on 14 December 2026, after the results above were seen. Before 2020 the AFM register leaves the "
-           "role empty in almost every notice, so pattern A cannot find buys in those years. This check accepts an "
+           "role empty in almost every notice, so pattern A cannot find buys in those years. Old notices also often "
+           "lack the price or the ISIN, or give OTC as the venue (2019: 258 of 384 purchase rows), and those still "
+           "fail. This check accepts an "
            "empty role when the notice is not filed for a closely associated person (a relative or a holding "
            "company of the manager). Every other pattern A filter is unchanged. Without a role these may include "
            "large shareholders or lower managers, so treat it as a rough check, not as evidence for pattern A.", "",
